@@ -96,7 +96,7 @@ kazamap の設定は、設定のフォルダ（`CONFIG_DIR`）の YAML のファ
 | `import.url.access` | `user` | URL から取り込める人（§1.2） |
 | `import.url.allow_hosts` | 制限なし | 取りに行ってよいホスト。`example.jp`（そのホストだけ）・`*.example.jp`（下のホストと example.jp 自身） |
 | `import.url.deny_hosts` | なし | 取りに行かないホスト（`allow_hosts` より優先） |
-| `import.url.allow_private_cidrs` | なし | 取りに行ってよいプライベートのアドレス（`10.1.2.0/24` など）。構内のサーバから取るときだけ書きます。リンクローカル（`169.254.0.0/16` など）は書いても開きません。開いた範囲はどのポートにも届くので、要るホストだけを `/32` で書いてください |
+| `import.url.allow_private_cidrs` | なし | 取りに行ってよいプライベートのアドレス（`10.1.2.0/24` など）。構内のサーバから取るときだけ書きます。リンクローカル（`169.254.0.0/16` など）は書いても開きません。開いた範囲はどのポートにも届くので、要るホストだけを `/32` で書いてください。このアドレスにある背景地図のスタイルも読むようになり、その中身は公開リンクの `style.json` に入ります（[共有](sharing.md) §5.3） |
 | `import.url.allow_http` | `true` | 暗号化の無い `http://` を許すか |
 | `import.url.max_bytes` | `import.max_upload_bytes` | 1 件の取り込みで取る合計の上限（バイト） |
 | `import.url.timeout_sec` | `1800` | 1 件の取得の時間の上限（秒） |
