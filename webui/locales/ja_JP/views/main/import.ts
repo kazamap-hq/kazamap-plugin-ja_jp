@@ -342,7 +342,7 @@ const IMPORT_JA_JP = {
             sql_file: "このファイルだけの SQL",
             open_table: "テーブルの詳細",
             reads_open: "変える",
-            views: { out: "出力の表", out_table: "出力の表（テーブル全体）", map: "出力の地図", map_table: "出力の地図（テーブル全体）", src: "元のデータ", dest: "既存のテーブル" },
+            views: { out: "出力のリスト", out_table: "出力のリスト（テーブル全体）", map: "出力の地図", map_table: "出力の地図（テーブル全体）", src: "元のデータ", dest: "既存のテーブル" },
             src_none: "元のデータの見本がありません",
             geom_source: "（位置から作る列）",
         },
@@ -416,7 +416,7 @@ const IMPORT_JA_JP = {
             // 取り込むデータと宛先のテーブルを見比べる
             compare: {
                 open: "取り込むデータと宛先のテーブルの列を見比べる",
-                close: "見比べる表を閉じる",
+                close: "見比べるリストを閉じる",
                 tabs: { source: "取り込むデータ", dest: "宛先のテーブル（{table}）" },
                 cols: { file_column: "ファイルの列", name: "取り込む名前", column: "列", type: "型", not_null: "NOT NULL", default: "既定値", note: "違い" },
                 marks: { unknown: "テーブルに無い", types: "型が違う", generated: "値を書けない", missing: "ファイルに無い", required: "必須・既定値なし", excluded: "取り込まない" },

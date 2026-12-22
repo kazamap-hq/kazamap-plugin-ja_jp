@@ -207,7 +207,7 @@ const MAIN_JA_JP = {
         anchor_on: "錨：ホバーで地図を動かさない",
         anchor_off: "錨を外す（ホバーで寄ります）",
     },
-    // サンプルの表とミニマップ
+    // サンプルのリストとミニマップ
     data_sample: {
         columns_diff: "列 {n}・A に無い列：{m}",
         more_columns: "ほか {n} 列",
@@ -221,8 +221,8 @@ const MAIN_JA_JP = {
         minimap_hide: "ミニマップを非表示",
         minimap_show: "ミニマップを表示",
         minimap_fit: "全体が見えるように寄せる",
-        sample_hide: "表を非表示",
-        sample_show: "表を表示",
+        sample_hide: "リストを非表示",
+        sample_show: "リストを表示",
     },
     layer_save: {
         title: "レイヤとして保存",

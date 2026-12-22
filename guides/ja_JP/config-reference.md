@@ -214,10 +214,10 @@ transaction:
 | `transaction.scan` | 120s / 3s | テーブルの一覧を読み直す |
 | `transaction.scan.sample_statement_timeout` | `2s` | 読み直しで、座標系を 1 行だけ見るクエリの上限 |
 | `transaction.meta` | 5s / 1s | テーブルの表示名などの変更 |
-| `transaction.rows` | 10s / 1s | 表の行の読み出し（100 行ずつ） |
+| `transaction.rows` | 10s / 1s | リストの行の読み出し（100 行ずつ） |
 | `transaction.rows.count_statement_timeout` | `1s` | 行の数を数える上限。超えたら推定値にします |
-| `transaction.rows.sample_statement_timeout` | `3s` | データのセクションの見本の表の上限 |
-| `transaction.edit` | 10s / 1s | 表の直接の編集の保存 |
+| `transaction.rows.sample_statement_timeout` | `3s` | データのセクションの見本のリストの上限 |
+| `transaction.edit` | 10s / 1s | リストの直接の編集の保存 |
 | `transaction.query` | 30s / 1s | クエリタブの実行 |
 | `transaction.refresh` | 30min / 5s | マテリアライズドビューの更新 |
 | `transaction.refresh.max_concurrent` | `2` | 同時に流せる更新の数（api のプロセスごと）。`0` なら流しません |
