@@ -193,7 +193,7 @@ docker compose restart api tile
 ```
 
 - `tls: true` は、TLS を使うサーバ（ElastiCache の「転送中の暗号化」。AUTH トークンを使うなら必須）のためのものです。証明書は検証されます。ElastiCache の証明書はそのままで通ります。TLS を使わないサーバなら `tls: true` を、パスワードが無いなら `password` の行を外します
-- システム設定の「Redis 互換」では、まだ TLS を設定できません。TLS を使わないなら、api の接続先はそちらでも変えられます
+- api の接続先は、システム設定の「Redis 互換」でも変えられます（TLS を使うなら「TLS で接続する」をオンにします）。保存したら api を再起動します。tile-server の接続先は、`redis.yaml` でだけ変えられます
 
 ### 3.3 確認してから、同梱の Valkey を止める
 
