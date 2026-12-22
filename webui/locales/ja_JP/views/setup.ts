@@ -259,7 +259,7 @@ const SETUP_JA_JP = {
             db_owner_role_error: "持ち主のロールの準備（ロール・スキーマ・拡張・権限）に失敗しました。（管理ユーザの権限を確認してください）",
             grant_error: "権限の設定に失敗しました",
             sql_permission_error: "権限が足りず、DB を初期化できませんでした。（管理ユーザの権限を確認してください）",
-            REDIS_CONNECT_ERROR: "Redis に接続できませんでした。（接続先・ユーザ・パスワードを確認してください）",
+            REDIS_CONNECT_ERROR: "Redis に接続できませんでした。（接続先・ユーザ・パスワード・TLS を確認してください）",
             SECRET_REENTER_REQUIRED: "伏せてある秘密（パスワードなど）をそのまま使えません。送り先（host・issuer_url など）や AI のプロバイダ・base_url を変えたときは、秘密も入れ直してください",
             CONFIG_CHANGED: "読み込んだ後に設定が変わりました。（ほかの画面・ほかの管理者の保存など）\n読み直してから、もう一度保存してください",
             TILE_SERVER_CONNECTING: "タイルサーバーの DB に接続しています…",
@@ -692,9 +692,8 @@ const SETUP_JA_JP = {
             url: {
                 label: "接続文字列（貼り付け）",
                 placeholder: "redis://user:pass@host:6379/0",
-                hint: "貼ると下の欄に分けます。接続文字列そのものは保存しません。",
-                invalid: "接続文字列を読めませんでした。（redis:// で始まる形にしてください）",
-                tls: "TLS（rediss://）にはまだ対応していません",
+                hint: "貼ると下の欄に分けます。（rediss:// なら TLS もオンになります）\n接続文字列そのものは保存しません。",
+                invalid: "接続文字列を読めませんでした。（redis:// か rediss:// で始まる形にしてください）",
                 applied: "接続文字列を下の欄に分けました",
             },
             fields: {
@@ -704,6 +703,8 @@ const SETUP_JA_JP = {
                 user: "ユーザ（ACL）",
                 user_hint: "ACL を使わないなら空のまま",
                 password: "パスワード",
+                tls: "TLS で接続する",
+                tls_hint: "TLS が必須のサーバ（ElastiCache の「転送中の暗号化」）ではオンにします。証明書は検証するので、自己署名の証明書では接続できません。",
             },
             test: {
                 button: "接続を確認する",
