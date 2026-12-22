@@ -141,6 +141,8 @@ curl -X POST -H "Authorization: Bearer kz_XXXXXXXX" -H "Content-Type: applicatio
 |---|---|---|
 | `GET /layers` | | 保存したレイヤの一覧 |
 | `GET /layers/:uid` | | 1 つのレイヤ（スタイル・タイルの URL を含む） |
+| `GET /layers/:uid/style.json` | | レイヤを MapLibre のスタイルで返す（§6.1） |
+| `GET /layers/:uid/style.json5` | | 同じもので、レイヤの書き方が kazamap 形式（§6.1） |
 | `GET /layers/:uid/columns` | | レイヤの列 |
 | `POST /layers` | ○ | レイヤを作る（`source.kind` が `table` ならテーブルから、`query` なら SQL から） |
 | `POST /layers/:uid/duplicate` | ○ | レイヤを複製する |
@@ -150,6 +152,8 @@ curl -X POST -H "Authorization: Bearer kz_XXXXXXXX" -H "Content-Type: applicatio
 | `GET /layers/:uid/share/public` | | レイヤの公開リンクの状態（持ち主と管理者だけ） |
 | `GET /maps` | | 地図の一覧 |
 | `GET /maps/:uid` | | 1 つの地図 |
+| `GET /maps/:uid/style.json` | | 地図を MapLibre のスタイルで返す（§6.1） |
+| `GET /maps/:uid/style.json5` | | 同じもので、レイヤの書き方が kazamap 形式（§6.1） |
 | `POST /maps` | ○ | 地図を作る |
 | `PUT /maps/:uid` | ○ | 地図を変える（§4.2） |
 | `DELETE /maps/:uid` | ○ | 地図を消す |
@@ -159,6 +163,19 @@ curl -X POST -H "Authorization: Bearer kz_XXXXXXXX" -H "Content-Type: applicatio
 | `GET /rasters` | | 取り込んだ画像の一覧（全員の分） |
 
 共有を変える道は、この手引きには含めません。共有を変えたいときは、画面で行ってください（MCP の道具 `draft_share` は、共有の画面を開く下書きを作ります）。
+
+### 6.1 レイヤや地図をスタイルとして読む
+
+`style.json` は、保存したレイヤ・地図を MapLibre のスタイルにしたものです。「スタイルを書き出す」の MapLibre（[レイヤ](layers.md) §7）を既定の選び方で書き出したものと同じで、地図には背景地図が入り、レイヤには入りません。応答は `rows` に包まず、スタイルそのものを返すので、地図ライブラリに URL をそのまま渡せます。
+
+`style.json5` は、人が読むためと `@kazamap/style` のための、同じスタイルです。レイヤが kazamap 形式で、コメントが付きます。地図ライブラリはそのままでは読めません。
+
+- 含められなかったレイヤなどの注意は、`metadata["kazamap:export"].issues` に入ります。`style.json5` では先頭のコメントにも出ます
+- タイルと書体の URL は、kazamap の画面の URL で始まります。設定していないと 409（`public_url_required`）になります（[kazamap の画面の URL](public-url.md)）
+- SQL を見せない共有のレイヤは 403（`sql_hidden`）になります
+- 厳格モードでは、スタイルを読めても、非公開のレイヤのタイルには別に許可が要ります（[非公開のタイル](private-tiles.md)）
+
+これを読むために、API キーを Web ページに書かないでください。ページを開いた人は誰でもキーを取り出せます。誰でも開けるページには、キーの要らない公開リンクを使います（[共有](sharing.md) §5.3）。
 
 ## 7. 取り込み
 
