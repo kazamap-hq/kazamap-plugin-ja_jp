@@ -11,6 +11,7 @@ const STYLE_EXPORT_JA_JP = {
     formats: {
         maplibre: "MapLibre（JSON）",
         mapbox: "Mapbox（JSON）",
+        kazamap: "kazamap 形式（JSON5）",
         flutter: "Flutter（コード例）",
         react_native: "React Native（コード例）",
         cartocss: "CartoCSS（.mss・.mml）",
@@ -60,6 +61,7 @@ const STYLE_EXPORT_JA_JP = {
     },
     sdk_note: "style JSON を読み込むコード例です。コード先頭のコメントの版で確認しました。コメントは画面の言語（訳が無ければ英語）です。",
     mapbox_token: "Mapbox のアクセストークンは書き出しに入れていません。読む側で設定してください。",
+    kazamap_note: "レイヤを kazamap 形式で書いた MapLibre の style です。編集して、スタイル編集の JSON タブに貼れます。MapLibre はそのままでは読めないので、アプリで使うには MapLibre（JSON）を選んでください。",
     cartocss_note: "CartoCSS は損失ありの近似です。（書けないものは外して警告に出します）\n.mml の接続情報（host・dbname・user・password）は入れていません。.mml は .mss を kazamap.mss の名前で読みます。",
     load_failed: "地図を読み込めませんでした。（削除されたか、見る権限がありません）",
     issues: "警告と知らせ（{n} 件）",
