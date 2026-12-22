@@ -1,0 +1,15 @@
+{
+    // 画面の文言（locales/<locale>/）の型検査とエディタの補完（型は本体の英語から作る UiTexts。plugin-api/ui_texts.ts）。
+    // 本体の plugins/all_jp/ja_jp に置いた形で、本体の plugin-api を指す：cd webui && npx -p typescript tsc -p .
+    "compilerOptions": {
+        "target": "es2023",
+        "module": "esnext",
+        "moduleResolution": "bundler",
+        "strict": true,
+        "noEmit": true,
+        "skipLibCheck": true,
+        "types": [],
+        "paths": { "kazamap-plugin-api": ["../../../../plugin-api/index.ts"] }
+    },
+    "include": ["locales/**/*.ts"]
+}

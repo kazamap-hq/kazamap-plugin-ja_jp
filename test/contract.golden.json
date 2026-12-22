@@ -1,0 +1,304 @@
+{
+  "pack": "ja_jp",
+  "normalizers": {
+    "ja_jp.date_ja": {
+      "values": [
+        {
+          "value": "令和5年1月1日",
+          "result": "2023-01-01",
+          "looksLike": true
+        },
+        {
+          "value": "R5.1.1",
+          "result": "2023-01-01",
+          "looksLike": true
+        },
+        {
+          "value": "H31/4/30",
+          "result": "2019-04-30",
+          "looksLike": true
+        },
+        {
+          "value": "令和元年5月1日",
+          "result": "2019-05-01",
+          "looksLike": true
+        },
+        {
+          "value": "Ｒ５．１．１",
+          "result": "2023-01-01",
+          "looksLike": true
+        },
+        {
+          "value": "2023年4月1日",
+          "result": "2023-04-01",
+          "looksLike": true
+        },
+        {
+          "value": "2023/4/1",
+          "result": "2023-04-01",
+          "looksLike": true
+        },
+        {
+          "value": "昭和64年1月7日",
+          "result": "1989-01-07",
+          "looksLike": true
+        },
+        {
+          "value": "s64.1.7",
+          "result": "1989-01-07",
+          "looksLike": true
+        },
+        {
+          "value": "明治45年7月30日",
+          "result": "1912-07-30",
+          "looksLike": true
+        },
+        {
+          "value": "x",
+          "result": "x",
+          "looksLike": false
+        },
+        {
+          "value": " ",
+          "result": null,
+          "looksLike": false
+        },
+        {
+          "value": "",
+          "result": null,
+          "looksLike": false
+        },
+        {
+          "value": "2026年03月02日 13時30分",
+          "result": "2026-03-02 13:30:00",
+          "looksLike": true
+        },
+        {
+          "value": "令和8年3月2日13時5分9秒",
+          "result": "2026-03-02 13:05:09",
+          "looksLike": true
+        },
+        {
+          "value": "2026/3/2 13:30",
+          "result": "2026-03-02 13:30:00",
+          "looksLike": true
+        },
+        {
+          "value": "2026-03-02T09:05:07",
+          "result": "2026-03-02 09:05:07",
+          "looksLike": true
+        },
+        {
+          "value": "２０２６年３月２日　１３時",
+          "result": "2026-03-02 13:00:00",
+          "looksLike": true
+        },
+        {
+          "value": "2026年3月2日 13時30分 x",
+          "result": "2026年3月2日 13時30分 x",
+          "looksLike": false
+        }
+      ]
+    }
+  },
+  "words": [
+    {
+      "cells": [
+        "合計",
+        "100",
+        "200"
+      ],
+      "total": true,
+      "note": false
+    },
+    {
+      "cells": [
+        "総 計",
+        null,
+        "3"
+      ],
+      "total": true,
+      "note": false
+    },
+    {
+      "cells": [
+        "計",
+        "1"
+      ],
+      "total": true,
+      "note": false
+    },
+    {
+      "cells": [
+        "Total",
+        "5"
+      ],
+      "total": true,
+      "note": false
+    },
+    {
+      "cells": [
+        "※ 数値は速報値",
+        null
+      ],
+      "total": false,
+      "note": true
+    },
+    {
+      "cells": [
+        "（注）単位は千円",
+        null
+      ],
+      "total": false,
+      "note": true
+    },
+    {
+      "cells": [
+        "出典：総務省",
+        null
+      ],
+      "total": false,
+      "note": true
+    },
+    {
+      "cells": [
+        "千代田区",
+        "10",
+        "20"
+      ],
+      "total": false,
+      "note": false
+    }
+  ],
+  "texts": {
+    "ja_JP": {
+      "styleExportCode": [
+        "carto_dropped",
+        "carto_filter_removed",
+        "carto_sublayer",
+        "carto_title",
+        "flutter_asset",
+        "headers",
+        "no_headers",
+        "older",
+        "rn_file",
+        "rn_v10",
+        "style_file",
+        "style_inline",
+        "title",
+        "title_unnamed",
+        "token",
+        "token_setup"
+      ],
+      "mail": [
+        "invite_body",
+        "invite_subject",
+        "reset_body",
+        "reset_subject",
+        "temp_password_body",
+        "temp_password_subject",
+        "test_body",
+        "test_subject"
+      ],
+      "notify": [
+        "changed_title",
+        "disabled_failures",
+        "disabled_scenario_deleted",
+        "disabled_title",
+        "failed_title",
+        "files_more",
+        "label_destination",
+        "label_table",
+        "line_failed_table",
+        "line_failures",
+        "line_failures_max",
+        "line_import",
+        "line_last_reason",
+        "line_new_table",
+        "line_reason",
+        "line_run",
+        "line_source",
+        "line_target",
+        "line_unmatched",
+        "list_separator",
+        "recovered_title",
+        "source_url",
+        "target_whole",
+        "test_text",
+        "test_title",
+        "unmatched_no_plan",
+        "unmatched_no_table"
+      ],
+      "names": [
+        "copy_name",
+        "latitude",
+        "longitude",
+        "og_description_layer",
+        "og_description_map"
+      ],
+      "xlsxDates": [
+        "date",
+        "datetime",
+        "datetime_ms"
+      ],
+      "defs": {
+        "packs": [
+          "global"
+        ],
+        "basemaps": [
+          "openfreemap_bright",
+          "openfreemap_dark",
+          "openfreemap_fiord",
+          "openfreemap_liberty",
+          "openfreemap_positron",
+          "osm_dark",
+          "s2cloudless_2016"
+        ],
+        "fonts": [
+          "noto_sans"
+        ],
+        "srids": [
+          "3857",
+          "4326"
+        ],
+        "datumFamilies": [
+          "wgs84"
+        ],
+        "codeKeys": [
+          "global.iso3166_1"
+        ],
+        "grids": [
+          "global.world_mesh"
+        ],
+        "references": [
+          "global.country"
+        ],
+        "scenarioGroups": [
+          "global.geoboundaries",
+          "global.hdx",
+          "global.worldpop"
+        ],
+        "scenarios": [
+          "global.cod.adm0",
+          "global.cod.adm1",
+          "global.cod.adm2",
+          "global.cod.adm3",
+          "global.cod.adm4",
+          "global.gadm.boundaries",
+          "global.gb.adm0",
+          "global.gb.adm1",
+          "global.gb.adm2",
+          "global.gb.adm3",
+          "global.gb.adm4",
+          "global.google.buildings",
+          "global.microsoft.buildings",
+          "global.ne.admin0",
+          "global.ne.admin1",
+          "global.ne.places",
+          "global.worldpop.pop100m",
+          "global.worldpop.pop1km"
+        ]
+      }
+    }
+  }
+}

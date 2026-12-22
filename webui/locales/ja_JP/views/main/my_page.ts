@@ -1,0 +1,131 @@
+import type { DeepPartial, UiTexts } from "kazamap-plugin-api"
+
+// マイページ（views/main/my_page.tsx）。各節の中身の文言は、それぞれの部品のファイル（settings・api_keys・login）
+const MY_PAGE_JA_JP = {
+    menu: "マイページ",
+    title: "マイページ",
+    close: "閉じる",
+    sections: {
+        display: {
+            title: "表示",
+            summary: "テーマ・言語・初めに開く画面・案内の表示",
+        },
+        imports: {
+            title: "取り込み",
+            summary: "自分が始めた取り込み",
+        },
+        schedules: {
+            title: "定期実行",
+            summary: "自分が登録した定期実行",
+        },
+        exports: {
+            title: "書き出し",
+            summary: "自分が始めたデータの書き出し",
+        },
+        api_keys: {
+            title: "API キー",
+            summary: "スクリプト・外のツール用",
+        },
+        mcp: {
+            title: "つながっている AI",
+            summary: "Claude・ChatGPT などからの接続",
+        },
+        ai: {
+            title: "AI のキー",
+            summary: "画面の中の AI で使う自分のキー",
+        },
+        security: {
+            title: "セキュリティ",
+            summary: "パスワード・二段階認証",
+            summary_password: "パスワードの変更",
+        },
+    },
+    imports: {
+        description: "自分が始めた取り込みです。（新しい順・最近の 100 件まで）\n行を押すとジョブの画面を開きます。",
+        empty: "取り込みはまだありません。",
+        load_failed: "取り込みの一覧を読み込めませんでした。",
+        raster: "ラスタ",
+        scheduled: "定期実行",
+    },
+    schedules: {
+        description: "自分が登録した定期実行。頻度の変更・削除は、宛先のテーブルの情報タブで行います。",
+        empty: "定期実行はありません。",
+        load_failed: "定期実行の一覧を読み込めませんでした。",
+        open_table: "宛先のテーブルを開く",
+    },
+    // つながっている AI（MCP の OAuth の接続。views/main/mcp_connections.tsx）
+    mcp: {
+        description: "AI のクライアント（Claude・ChatGPT など）のコネクタに kazamap の URL を入れ、同意の画面で許可した接続です。\n切断すると、そのクライアントはこの kazamap を使えなくなります。（もう一度つなぐには、AI のクライアントから接続し直します）",
+        not_allowed: "いまは AI のクライアントから新しくつなげません。（管理者が許していません）残っている接続は下で切断できます。",
+        connect_hint: "AI のクライアントのコネクタの設定に、次の URL を入れてください。",
+        copy: "コピー",
+        copied: "コピーしました",
+        empty: "つながっている AI はありません。",
+        load_failed: "接続の一覧を読み込めませんでした。",
+        columns: {
+            client: "名乗っている名前",
+            redirect_host: "戻り先",
+            role: "ロール",
+            write: "書き込み",
+            created_at: "許可した日時",
+            last_used_at: "最後に使った日時",
+        },
+        unnamed: "（名前なし）",
+        role_default: "既定のロール",
+        write_on: "許す",
+        write_off: "許さない",
+        never_used: "まだ使っていません",
+        disconnect: "切断",
+        disconnect_confirm: "{name}（{host}）との接続を切断しますか？",
+        disconnect_ok: "切断する",
+        disconnect_all: "すべて切断",
+        disconnect_all_confirm: "つながっている AI をすべて切断しますか？",
+        disconnect_all_ok: "すべて切断する",
+        disconnected: "切断しました。",
+        disconnect_failed: "切断できませんでした。",
+    },
+    // 本人の AI のキー（views/main/ai_user_key.tsx）
+    ai: {
+        description: "画面の中の AI との会話で使う、あなたの AI のキーです。キーはこの端末（このブラウザ）にだけ、暗号化して保存されます。kazamap のサーバには送りません。別の端末では入れ直してください。",
+        limit_hint: "プロバイダの管理画面で、利用額の上限を付けたキーを使ってください。（画面に入り込んだ悪意のあるスクリプトには、キーを持ち去られることがあります）",
+        load_failed: "AI のキーの状態を読み込めませんでした。",
+        providers: {
+            anthropic: "Anthropic（Claude）",
+            openai: "OpenAI",
+            gemini: "Google（Gemini）",
+        },
+        not_saved: "登録していません",
+        saved_at: "{date} に登録",
+        stale: "パスワードの変更などで、前に登録したキーが使えなくなったため消しました。登録し直してください。",
+        register: "登録",
+        replace: "入れ替え",
+        delete: "消す",
+        delete_confirm: "この端末の {provider} のキーを消しますか？",
+        delete_ok: "消す",
+        input_label: "{provider} の API キー",
+        save: "保存",
+        cancel: "やめる",
+        saved: "{provider} のキーを保存しました。",
+        save_failed: "キーを保存できませんでした。",
+        check: "確認",
+        check_ok: "{provider} につながりました。",
+        check_unknown: "{provider} は答えましたが、モデルの一覧を読めませんでした。（キーが通じたかは分かりません）",
+        check_failed: "{provider} につながりませんでした。（{reason}）",
+        check_reasons: {
+            ai_auth_failed: "キーが違うか、使えないキーです",
+            ai_rate_limited: "回数の上限に達しています",
+            ai_timeout: "時間内に答えがありませんでした",
+            ai_aborted: "取りやめました",
+            ai_invalid_output: "答えを読めませんでした",
+            ai_context_too_long: "送った内容が長すぎました",
+            ai_failed: "送れませんでした",
+        },
+        forget_all: "すべての端末のキーを使えなくする",
+        forget_all_hint: "ほかの端末に置いたキーも含めて、使えなくします。（どの端末でも登録し直しになります）\n端末をなくしたときなどに使ってください。",
+        forget_all_confirm: "すべての端末に置いた AI のキーを使えなくしますか？ 元に戻せません。",
+        forget_all_done: "すべての端末の AI のキーを使えなくしました。",
+        forget_all_failed: "使えなくできませんでした。",
+    },
+} satisfies DeepPartial<UiTexts["views"]["main"]["my_page"]>
+
+export default MY_PAGE_JA_JP

@@ -1,0 +1,125 @@
+import type { DeepPartial, UiTexts } from "kazamap-plugin-api"
+
+// スタイルの書き出し（style_export/）
+const STYLE_EXPORT_JA_JP = {
+    action: "スタイルを書き出す",
+    title: {
+        layer: "レイヤの書き出し：{name}",
+        map: "地図の書き出し：{name}",
+    },
+    format: "出力先",
+    formats: {
+        maplibre: "MapLibre（JSON）",
+        mapbox: "Mapbox（JSON）",
+        flutter: "Flutter（コード例）",
+        react_native: "React Native（コード例）",
+        cartocss: "CartoCSS（.mss・.mml）",
+    },
+    platform: {
+        label: "読む側",
+        web: "Web（MapLibre GL JS）",
+        native: "ネイティブ（MapLibre Native）",
+    },
+    sdk: {
+        label: "SDK",
+        maplibre_gl: "maplibre_gl（MapLibre）",
+        maplibre: "maplibre（MapLibre・josxha）",
+        mapbox_maps_flutter: "mapbox_maps_flutter（Mapbox）",
+        maplibre_react_native: "@maplibre/maplibre-react-native（MapLibre）",
+        rnmapbox: "@rnmapbox/maps（Mapbox）",
+    },
+    style_file: "style JSON を別のファイルにする",
+    camera: "地図の視点をコードにも書く",
+    parts: {
+        code: "コード",
+        style: "style JSON",
+        mss: ".mss（スタイル）",
+        mml: ".mml（プロジェクト）",
+    },
+    mapnik: {
+        label: "Mapnik の版",
+        version: "Mapnik {version}",
+        help: "carto 1.2.0 で XML にできるのは 3.0.22 まで",
+    },
+    steps: {
+        label: "色の段の数",
+        help: "データで色を補間する式を、止め点の間でこの数の段に分けます",
+    },
+    basemap: "背景地図を含める",
+    overview: "表示簡略（引いたズームの密度）も書き出す",
+    strict: "警告があれば書き出さない",
+    tiles: {
+        label: "タイルの元",
+        server: "kazamap のタイルサーバ",
+        pmtiles: "PMTiles の書き出し（{date}・z{min}〜{max}）",
+        cors: "出力先（S3・CloudFront など）に CORS の設定が無いと、別のオリジンの Web アプリからは読めません。",
+    },
+    unsaved: {
+        layer: "保存していないスタイルの変更は書き出しに入りません。入れるには、先にスタイルを保存してください。",
+        map: "保存していない地図の変更は書き出しに入りません。入れるには、先に地図を保存してください。",
+    },
+    sdk_note: "style JSON を読み込むコード例です。コード先頭のコメントの版で確認しました。コメントは画面の言語（訳が無ければ英語）です。",
+    mapbox_token: "Mapbox のアクセストークンは書き出しに入れていません。読む側で設定してください。",
+    cartocss_note: "CartoCSS は損失ありの近似です。（書けないものは外して警告に出します）\n.mml の接続情報（host・dbname・user・password）は入れていません。.mml は .mss を kazamap.mss の名前で読みます。",
+    load_failed: "地図を読み込めませんでした。（削除されたか、見る権限がありません）",
+    issues: "警告と知らせ（{n} 件）",
+    no_issues: "警告はありません。",
+    strict_blocked: "警告が {n} 件あるので書き出せません。「警告があれば書き出さない」を外すと書き出せます。",
+    copy: "コピー",
+    copied: "コピーしました",
+    copy_failed: "コピーできませんでした",
+    download: "ダウンロード",
+    close: "閉じる",
+    /** 警告の行を押したとき（スタイル編集から開いたとき） */
+    jump: "スタイル編集でこのサブレイヤを開く",
+    where: {
+        layer: "レイヤ「{name}」",
+        sublayer: "サブレイヤ {n}",
+        basemap: "背景地図",
+    },
+    /** 警告の文（ExportIssue の code。{…} は params） */
+    codes: {
+        layer_missing: "地図に置いたレイヤが見つからない（削除されたか、見る権限がありません）ので外しました。",
+        layer_undrawable: {
+            layer: "元のテーブルが消えたか、追えない・見えません。そのまま書き出しましたが、タイルは描かれないことがあります。",
+            map: "元のテーブルが消えたか、追えない・見えないので外しました。",
+        },
+        layer_invalid: "スタイルを変換できないので外しました。",
+        map_style_invalid: "この地図だけのスタイルが合わなくなったので、レイヤのスタイルで書き出しました。",
+        basemap_unavailable: "背景地図「{basemap}」のスタイルを読めないので、背景の色だけにしました。",
+        font_replaced: "書体 {font} は kazamap が配っていないので「{fallback}」にしました。",
+        font_defaulted: "書体を書いていないので「{fallback}」にしました。",
+        font_expression: "式の中に kazamap が配っていない書体があります。（そのままにしました）",
+        unreachable_url: "{origin} はほかのマシンから届きません。（localhost・プライベートの IP・内部の名前）\n外から開ける URL で開いた画面から書き出してください。",
+        protocol_kept: "{sources} は {protocol}:// を使います。（そのまま残しました）\n読む側の準備は詳細を見てください。",
+        protocol_dropped: "{source} は {protocol}:// を使い、読む側が読めないので、source と使うレイヤを外しました。",
+        spec: "書き出した style が spec の検証を通りません。",
+        mapbox_dropped: "Mapbox に無いので外しました：{what}",
+        mapbox_approximated: "Mapbox の近いものに置き換えました（見た目が変わることがあります）：{what}",
+        mapbox_converted: "Mapbox の書き方に直しました（同じ意味）：{what}",
+        cartocss_dropped: "CartoCSS に書けないので外しました：{what}",
+        cartocss_approximated: "CartoCSS の近いものにしました（見た目が変わることがあります）：{what}",
+        cartocss_converted: "CartoCSS の書き方に直しました：{what}",
+        overview_included: "「{name}」は引いたズームを密度（ヒートマップ。kazamap のタイルサーバの段）で描き、z{from} から実物にしました。kazamap で表示簡略をオフにすると、書き出した地図の引いたズームは何も出なくなります。",
+        overview_left_out: "「{name}」は段なしで書き出しました。引いたズームも実物のタイルを読むので、行や面の多いデータは重くなります。",
+        /** cartocss_note の params.kind ごと */
+        cartocss_note: {
+            connection: ".mml の Datasource に接続情報（host・port・dbname・user・password）を入れていません。読む側で追加してください。",
+            search_path: "「{name}」の SQL は search_path（{search_path}）の前提で書かれています。接続するロールの search_path をそろえてください。",
+            srid: "「{name}」の geometry の SRID が分からないので、srs と srid を入れていません。",
+            no_data: "「{name}」のデータの出元（元のテーブル）が見えないので、Datasource を入れていません。",
+            select_all: "「{name}」の列を読み込めなかったので、SQL は全部の列（SELECT *）にしました。読めない列があるロールで接続するとエラーになります。",
+            fonts: "Mapnik の側にこの書体が要ります：{fonts}",
+            mapnik_api: "carto 1.2.0 は Mapnik {version} の XML にできません。（3.0.22 まで）\nMapnik {version} 向けの CartoCSS を読めるツールを使ってください。",
+            filter_removed: "「{name}」の絞り込み（{column} {op}）を SQL に書けないので外しました。描く地物が増えます。",
+            mapnik_token: "「{name}」の絞り込みの値に {value} があります。Mapnik は文字列の中でもこれを置き換えるので、比べる値が変わります。",
+            cdata_end: "「{name}」の SQL に ]]> があり、carto の XML が壊れます。.mml の SQL を手で直してください。",
+            srs_init: "「{name}」の EPSG:{srid} の proj4 の定義が分からないので、srs を +init=epsg:{srid} にしました。Mapnik 3.1（PROJ 6 以降）では epsg:{srid} に直してください。",
+            raw_sql: "「{name}」の tile-server が流す SQL を読み込めなかったので、保存した SQL のまま書きました。列名が重なる・geography の列があると Mapnik で動かないことがあります。",
+        },
+    },
+    /** 件数をまとめた警告（背景地図のもの） */
+    count: "（{count} レイヤ）",
+} satisfies DeepPartial<UiTexts["views"]["main"]["style_export"]>
+
+export default STYLE_EXPORT_JA_JP

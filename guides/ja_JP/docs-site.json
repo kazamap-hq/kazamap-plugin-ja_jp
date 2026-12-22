@@ -1,0 +1,8 @@
+{
+    "site": "ja",
+    "lang": "ja",
+    "label": "日本語",
+    "groups": { "user": "使う", "admin": "管理する", "reference": "技術リファレンス" },
+    "title": "kazamap のドキュメント",
+    "intro": "kazamap の使い方と運用の手引き。"
+}
