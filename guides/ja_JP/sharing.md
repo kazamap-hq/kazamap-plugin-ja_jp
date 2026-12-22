@@ -110,6 +110,24 @@
 
 作ってあるリンクのコピーと停止は、いつでもできます。
 
+### 5.3 公開リンクを自分の Web ページで使う
+
+公開リンクは MapLibre のスタイルとしても読めるので、自分のページに地図を出せます。リンクの URL の `/p/` の後ろを、次の URL に入れます。
+
+```
+https://map.example.com/api/public/<the part after /p/>/style.json
+```
+
+```js
+new maplibregl.Map({ container: "map", style: "https://map.example.com/api/public/<the part after /p/>/style.json" })
+```
+
+- ログインも API キーも要らず、どのサイトのページからも読めます。見えるものは公開リンクと同じです
+- 地図の背景地図も入ります。レイヤのリンクには背景地図は入りません
+- リンクを作り直すか止めると、前の URL は読めなくなります。すでに読み込んだページには、レイヤのタイルの URL が残ります
+- 管理者が、画面の URL を設定している必要があります（[kazamap の画面の URL](public-url.md)）
+- `style.json` を `style.json5` にすると、同じスタイルを kazamap 形式で返します（[API リファレンス](api-reference.md) §6.1）
+
 ## 6. 共有された人の見え方
 
 **一覧**：
