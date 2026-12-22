@@ -129,7 +129,7 @@ createdb -h <host> -U <admin user> <database>
 pg_restore -h <host> -U <admin user> -d <database> --exit-on-error kazamap.dump
 ```
 
-`pg_dump` は同梱のデータベースにも使えます。kazamap を止める必要はありません。PostgreSQL の版を変えて移すときはこちらを使います。`db_store` のファイルは、同じメジャーバージョンでしか使えません。
+`pg_dump` は同梱のデータベースにも使えます。kazamap を止める必要はありません。PostgreSQL の版を変えて移すときはこちらを使います。`db_store` のファイルは、同じメジャーバージョンでしか使えません。同梱のデータベースから自分のデータベースに移すときは、[データベースや Redis を別のサーバに移す](moving.md) §2 の手順で行います。
 
 ```bash
 docker compose exec -T db pg_dump -U kazamap -Fc kazamap > kazamap.dump
