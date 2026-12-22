@@ -32,7 +32,7 @@ kazamap の設定（YAML のファイル）には、パスワードやキーが�
 - 鍵を自分で用意するときは、環境変数 `KZ_CONFIG_KEY` に 32 バイトの base64 を入れます（例：`openssl rand -base64 32` で作る）。同梱の構成では、`docker-compose.override.yml` の api と tile-server の `environment` にそれぞれ追加します。api と tile-server で別の鍵にしてください
 - 鍵を自動で作らせないときは、`KZ_CONFIG_KEY_AUTOGEN=off` にします（ECS などで、鍵を必ず外から渡すとき）
 
-**鍵のボリュームは、設定のボリュームとは別にバックアップしてください。** 鍵をなくすと、暗号化した秘密は読めません（§6）。`docker compose down -v` は鍵のボリュームも消します。ボリュームの実際の名前は、compose のプロジェクト名が前に付いた `kazamap_key_store`・`kazamap_tile_key_store` です。
+**鍵のボリュームは、設定のボリュームとは別にバックアップしてください。** 鍵をなくすと、暗号化した秘密は読めません（§6）。`docker compose down -v` は鍵のボリュームも消します。ボリュームの実際の名前は、compose のプロジェクト名が前に付いた `kazamap_key_store`・`kazamap_tile_key_store` です。手順は[バックアップと復元](backup.md)にあります。
 
 鍵の値が誤っているときや、鍵のファイルを読めないとき（権限など）は、api は起動しません（api のログの `[CONFIG]` に出ます）。
 
