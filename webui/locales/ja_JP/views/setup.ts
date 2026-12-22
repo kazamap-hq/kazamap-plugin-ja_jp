@@ -689,6 +689,7 @@ const SETUP_JA_JP = {
         redis: {
             method: { builtin: "同梱の Valkey（標準）", external: "既存の Redis 互換のサーバに接続" },
             builtin_summary: "同梱の Valkey（{target}）を使います。値は YAML で見られます。",
+            builtin_password_required: "同梱の Valkey にはパスワードがあります。接続するには入力してください。",
             url: {
                 label: "接続文字列（貼り付け）",
                 placeholder: "redis://user:pass@host:6379/0",
