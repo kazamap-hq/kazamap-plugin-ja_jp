@@ -260,7 +260,7 @@ const SETUP_JA_JP = {
             grant_error: "権限の設定に失敗しました",
             sql_permission_error: "権限が足りず、DB を初期化できませんでした。（管理ユーザの権限を確認してください）",
             REDIS_CONNECT_ERROR: "Redis に接続できませんでした。（接続先・ユーザ・パスワード・TLS を確認してください）",
-            SECRET_REENTER_REQUIRED: "伏せてある秘密（パスワードなど）をそのまま使えません。送り先（host・issuer_url など）や AI のプロバイダ・base_url を変えたときは、秘密も入れ直してください",
+            SECRET_REENTER_REQUIRED: "伏せてある秘密（パスワードなど）をそのまま使えません。送り先（host・issuer_url など）や AI のプロバイダ・base_url を変えたときや、Redis の TLS をオフにしたときは、秘密も入れ直してください",
             CONFIG_CHANGED: "読み込んだ後に設定が変わりました。（ほかの画面・ほかの管理者の保存など）\n読み直してから、もう一度保存してください",
             TILE_SERVER_CONNECTING: "タイルサーバーの DB に接続しています…",
             TILE_SERVER_MIGRATING: "タイルサーバーの DB を初期化しています…",
