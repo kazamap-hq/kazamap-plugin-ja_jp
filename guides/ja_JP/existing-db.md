@@ -207,6 +207,9 @@ roles:
     max_connection: 10       # tile-server はタイルを並べて作るので多めに（既定 2）
 ```
 
+> **厳格モードには PostgreSQL 16 以降を勧める。** 16 以降なら、普段のユーザと tile-server のユーザに、pg_role の権限を持たせずに切り替えだけを許せる。例 3 の最後の `GRANT` の代わりに `GRANT kazamap_viewer, kazamap_editor TO kazamap_app WITH INHERIT FALSE, SET TRUE;` を流す。（tile-server のユーザを分けているなら、そのユーザにも同じように流す）
+> 15 以前でも厳格モードは動く。ただし、この 2 つのユーザがすべての pg_role の権限をいつも持つので、その接続で動くコードに欠陥があったとき、届くデータの範囲が広くなる。
+
 > **セットアップで厳格モードを選ぶとき**：セットアップ画面のデータベースのフォームで、「運用モード」の「厳格モード」を選ぶ。（最初の画面の「ユーザごとに見られるデータを分けたい」からでもよい）
 > 既存の DB では、kazamap はロールを作らず、権限も付けない。先に DB の管理者に作ってもらう：pg_role は例 3 のとおり、pg_role ごとに LOGIN 付きのロールも作る。（例：`CREATE ROLE kazamap_viewer_login LOGIN PASSWORD '…' IN ROLE kazamap_viewer;`）
 > 画面には、ロールごとにロールの名前・ログイン用のロール・パスワードを入れる。「接続を確認する」は、ログイン用のロールごとにつないで、足りないもの（ロール・LOGIN・ログイン用のロールのメンバーシップ・普段のユーザと tile-server のユーザの SET ROLE・キャッシュのスキーマ）と、DB の管理者が流す SQL を出す。kazamap はこの SQL を流さない。確認画面にも同じものを出す。
