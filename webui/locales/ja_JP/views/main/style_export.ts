@@ -38,7 +38,7 @@ const STYLE_EXPORT_JA_JP = {
         mml: ".mml（プロジェクト）",
     },
     mapnik: {
-        label: "Mapnik の版",
+        label: "Mapnik のバージョン",
         version: "Mapnik {version}",
         help: "carto 1.2.0 で XML にできるのは 3.0.22 まで",
     },
@@ -59,7 +59,7 @@ const STYLE_EXPORT_JA_JP = {
         layer: "保存していないスタイルの変更は書き出しに入りません。入れるには、先にスタイルを保存してください。",
         map: "保存していない地図の変更は書き出しに入りません。入れるには、先に地図を保存してください。",
     },
-    sdk_note: "style JSON を読み込むコード例です。コード先頭のコメントの版で確認しました。コメントは画面の言語（訳が無ければ英語）です。",
+    sdk_note: "style JSON を読み込むコード例です。コード先頭のコメントのバージョンで確認しました。コメントは画面の言語（訳が無ければ英語）です。",
     mapbox_token: "Mapbox のアクセストークンは書き出しに入れていません。読む側で設定してください。",
     kazamap_note: "レイヤを kazamap 形式で書いた MapLibre の style です。編集して、スタイル編集の JSON タブに貼れます。MapLibre はそのままでは読めないので、アプリで使うには MapLibre（JSON）を選んでください。",
     cartocss_note: "CartoCSS は損失ありの近似です。（書けないものは外して警告に出します）\n.mml の接続情報（host・dbname・user・password）は入れていません。.mml は .mss を kazamap.mss の名前で読みます。",

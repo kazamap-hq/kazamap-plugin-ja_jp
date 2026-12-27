@@ -232,7 +232,7 @@ web ACL の `Rules` にこのまま使う（`aws wafv2 create-web-acl … --rule
 ```
 
 - `UriPath` は `URL_DECODE` と `NORMALIZE_PATH` を掛けてから比べる（webui の nginx から見えるパスと同じにする）。nginx はパスをデコードし、`..` と `//` を解決してから振り分けるので、生の前方一致で比べると `/api/queries/../auth/signin`（`%2e%2e` でも）が除外を受けたまま `/api/auth/signin` に届く。ログインの回数のルールも同じ理由で同じ変換にしている。`LOWERCASE` は追加しない（nginx は大文字と小文字を区別して振り分け、kazamap のパスは小文字。api も区別するので `/api/AUTH/signin` は 404 になる）
-- Count にするルールとラベルの名前は、AWS の一覧（`aws wafv2 describe-managed-rule-group`）と照らしてある。`SQLiExtendedPatterns_BODY` は `AWSManagedRulesSQLiRuleSet` の既定の版（1.3）には無く、2.0 以降にある。雛形はどちらの版でも使えるように入れてある（無い版では何もしない）。版を上げたときは、追加されたルールの名前を同じコマンドで見る
+- Count にするルールとラベルの名前は、AWS の一覧（`aws wafv2 describe-managed-rule-group`）と照らしてある。`SQLiExtendedPatterns_BODY` は `AWSManagedRulesSQLiRuleSet` の既定のバージョン（1.3）には無く、2.0 以降にある。雛形はどちらのバージョンでも使えるように入れてある（無いバージョンでは何もしない）。バージョンを上げたときは、追加されたルールの名前を同じコマンドで見る
 - 本文のルールを持つほかのグループ（`AWSManagedRulesLinuxRuleSet`・`AWSManagedRulesUnixRuleSet` など）を追加するときは、その `_BODY` のルールも同じ扱いにする（グループで Count・ラベルを 1 つ目の独自のルールに追加する）
 - 雛形からわざと外したもの：Admin protection のグループ（kazamap の管理画面は SPA のルートで、admin の判定は API がサーバで行う）
 
@@ -266,7 +266,7 @@ web ACL の `Rules` にこのまま使う（`aws wafv2 create-web-acl … --rule
 | Content-Type | `application/json`・`multipart/form-data`・`application/offset+octet-stream`（tus）を許す | `tx.allowed_request_content_type`（ルール 920420） |
 | ログインの回数 | `/api/auth/` を IP ごとに | WAF の回数制限で（CRS はやらない） |
 
-ModSecurity v3＋CRS 4 の例（CRS のルールを読み込む**前**に置く。`REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf` など。タグは手元の CRS の版で確認する）：
+ModSecurity v3＋CRS 4 の例（CRS のルールを読み込む**前**に置く。`REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf` など。タグは手元の CRS のバージョンで確認する）：
 
 ```apache
 # kazamap：中身のパスの SQL・任意の文字列（front-waf §3）

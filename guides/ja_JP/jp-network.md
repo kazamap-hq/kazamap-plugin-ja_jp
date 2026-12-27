@@ -1,7 +1,7 @@
 # 日本のパックの外への接続
 
 > 対象：日本のパック（all_jp の jp）を入れた kazamap が、外のどのホストにつながるかを決める管理者。
-> jp パックが本体の手引き「外への接続」（network）に追加するもの。英語版は jp パックの `guides/en_US/jp-network.md`。**節の番号は英語版と揃えること**。パックの版ごとの全部の一覧は `plugin-api/check.ts plugins/all_jp/jp` が出す。
+> jp パックが本体の手引き「外への接続」（network）に追加するもの。英語版は jp パックの `guides/en_US/jp-network.md`。**節の番号は英語版と揃えること**。パックのバージョンごとの全部の一覧は `plugin-api/check.ts plugins/all_jp/jp` が出す。
 
 ---
 

@@ -1,14 +1,14 @@
 import type { DeepPartial, UiTexts } from "kazamap-plugin-api"
 
 const DB_VERSION_JA_JP = {
-    title: "データベースの版が合いません",
+    title: "データベースのバージョンが合いません",
     reasons: {
-        db_version_too_new: "データベースが、このサーバより新しい版で作られています。\n古いサーバでは使えません。管理者に、サーバを新しい版に上げるよう伝えてください。",
+        db_version_too_new: "データベースが、このサーバより新しいバージョンで作られています。\n古いサーバでは使えません。管理者に、サーバを新しいバージョンに上げるよう伝えてください。",
         db_version_outdated: "データベースの更新（migrate）が済んでいません。\n管理者に、migrate を実行するよう伝えてください。",
         db_version_incomplete: "データベースの更新（migrate）が途中で止まっています。\n管理者に確認を依頼してください。",
         db_version_uninitialized: "接続先のデータベースに kazamap の管理用のテーブルがありません。\n管理者に、接続先の設定を確認するよう伝えてください。",
     } as Record<string, string>,
-    /** 管理ユーザと普段のユーザを分けた構成で版が古いとき（起動時には上がらない）。下にコマンドを出す */
+    /** 管理ユーザと普段のユーザを分けた構成でバージョンが古いとき（起動時には上がらない）。下にコマンドを出す */
     suUserUpgrade: "データベースの更新（migrate）が済んでいません。\nこの構成では起動時に自動では上がりません。管理者に、管理ユーザで次のコマンドを実行するよう伝えてください。",
     suUserPlaceholder: "<管理ユーザ>",
     versions: "データベース：{db} ／ サーバ：{api}",

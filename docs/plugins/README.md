@@ -28,7 +28,7 @@ kazamap の docs/plugins/README.md を読んで、ケニアの地域パックを
 
 | 場所 | 中身 |
 |---|---|
-| `kazamap-plugin.json` | **マニフェスト**。パックの id・版・名前・範囲・ライセンス・メンテナを書く（§4） |
+| `kazamap-plugin.json` | **マニフェスト**。パックの id・バージョン・名前・範囲・ライセンス・メンテナを書く（§4） |
 | `shared/` | パックの本体（定義とコード）。kazamap の api（サーバ）と webui（ブラウザ）の**両方**が、同じファイルをそのまま読み込む。名前の shared は「両方で共有する」の意味。だから node の API もブラウザの API も使えず、判定が書き方を厳しく絞る（§0「守ること」） |
 | `test/` | コントラクトテストの見本（`contract.json`）と、その期待値（`contract.golden.json`）（§6） |
 | `data/` | 大きなデータのファイル。地域のマスター（`masters/*.jsonl`）・書体の宣言（`fonts.json`）・ベースマップのスタイル（`styles/`）など |
@@ -75,12 +75,12 @@ kazamap の docs/plugins/README.md を読んで、ケニアの地域パックを
 
 | 用語 | 意味 |
 |---|---|
-| 公式のパック | kazamap の Org にあり、レビューを通った版に署名が出るパック。それ以外は**コミュニティのパック** |
+| 公式のパック | kazamap の Org にあり、レビューを通ったバージョンに署名が出るパック。それ以外は**コミュニティのパック** |
 | メンテナ | `kazamap-plugin.json` の `maintainers` に書いた人。そのパックのプルリクエストをマージする |
 | コアのレビュー役 | kazamap のコアの側でセキュリティを見る人。L2 以上の変更を見る |
 | 段（L0〜L4） | 変更の危険度。L0 文書・テスト／L1 データ／L2 宣言の追加／L3 コード／L4 特権。段で見る人が決まる（§7・雛形の `CONTRIBUTING.md`） |
-| 写し | 判定がパックを読み込んで作る、中身の一覧（スナップショット）。`--base` は前の版と今の版の写しを比べる |
-| 署名 | 公式のレビューを通った版の中身に、kazamap が付ける印（`kazamap-plugin.sig`。公式のパックのリリースに添付する）。署名の無いパックは、管理者が `KAZAMAP_PLUGINS_UNSIGNED` で名指ししたときだけ入り、画面に「未審査」と出る（公式の鍵ができるまでは、すべて未審査のまま入る） |
+| 写し | 判定がパックを読み込んで作る、中身の一覧（スナップショット）。`--base` は前のバージョンと今のバージョンの写しを比べる |
+| 署名 | 公式のレビューを通ったバージョンの中身に、kazamap が付ける印（`kazamap-plugin.sig`。公式のパックのリリースに添付する）。署名の無いパックは、管理者が `KAZAMAP_PLUGINS_UNSIGNED` で名指ししたときだけ入り、画面に「未審査」と出る（公式の鍵ができるまでは、すべて未審査のまま入る） |
 
 ## 0. 先に知っておくこと
 
@@ -95,7 +95,7 @@ kazamap の docs/plugins/README.md を読んで、ケニアの地域パックを
 
 - パックと locale の境目は **「データの解釈は地域、人への見せ方は locale」** です。日付の書き方のように両方にまたがるものは、値を読む規則をパックが、表示の書式を locale が持つ
 - パックは**データだけで済ませる**のが基本です。シナリオ・参照データの種類・SRID の表・ベースマップ・語の辞書はデータで書ける。コードが要るのは、正規化・コードのキー・ジオコーダ・形式の読み手だけ。これらは SQL を伴うので、**人のレビューが必須**
-- **最初の版は小さく作る**：境界のシナリオ（と参照データ）＋SRID の表から始める。正規化・ジオコーダは、それが要る実データが出てから追加する
+- **最初のバージョンは小さく作る**：境界のシナリオ（と参照データ）＋SRID の表から始める。正規化・ジオコーダは、それが要る実データが出てから追加する
 
 ### 守ること（判定 `plugin-api/check.ts` が落とす）
 
@@ -123,16 +123,16 @@ kazamap の docs/plugins/README.md を読んで、ケニアの地域パックを
 2. 配布ページ・規約のページを `curl -sL` で読む。ダウンロードの URL は `curl -sIL` で、200 が返ることと `Content-Length` を確認する。リダイレクト先のホストも記録する（`acquire.hosts` に要る）
 3. zip は目録を見る。`curl -sr -65536 <url>` で末尾を取って中央ディレクトリを読むか、`unzip -l` に渡せる大きさなら落とす。中のファイル名・フォルダ・`.prj`（測地系 → SRID）・`.cpg`（文字コード）・DBF の列名と型を記録する
 4. ライセンスは**規約の本文**で確認する。ページの見出しの「Open Data」だけで決めない。出典の表示の文言・商用の可否・改変の可否・再配布の条件・国外での扱いを読む
-5. 版（年・日付）と、版が URL・ファイル名・列名のどこに入るかを記録する。パックは**最新の版だけを持つ**（古い版は持たない。版を上げるときは定義を直す）
-   - ポータル（udata の data.public.lu・CKAN など）では、リソースの直リンクに日付が入って版ごとに変わり、**安定 URL**（`/datasets/r/<id>` など）が今の版へリダイレクトすることが多い。パックには直リンクを書かず、安定 URL を書く。リダイレクト先のホストも `acquire.hosts` に入れる。このときの `version` は「調べた日の版」になるので、中身が先に進むことを `hint` か調査の表に書く
+5. バージョン（年・日付）と、バージョンが URL・ファイル名・列名のどこに入るかを記録する。パックは**最新のバージョンだけを持つ**（古いバージョンは持たない。バージョンを上げるときは定義を直す）
+   - ポータル（udata の data.public.lu・CKAN など）では、リソースの直リンクに日付が入ってバージョンごとに変わり、**安定 URL**（`/datasets/r/<id>` など）が今のバージョンへリダイレクトすることが多い。パックには直リンクを書かず、安定 URL を書く。リダイレクト先のホストも `acquire.hosts` に入れる。このときの `version` は「調べた日のバージョン」になるので、中身が先に進むことを `hint` か調査の表に書く
 6. 境界のデータは、**線の流儀**（実効支配か・その国・地域の主張か・係争地を含むか）を確認する
 
 ## 2. 調査を表にする
 
 [調査の雛形.md](調査の雛形.md) を写して、パックのリポジトリの `docs/research.md` に書く。写すのは手順 3 で雛形を写した後で、`mkdir -p plugins/<id>/docs && cp docs/plugins/research-template.md plugins/<id>/docs/research.md` で写す（英語の雛形。日本語で書くなら、この訳の `調査の雛形.md` を写す）。
 
-- 最初に「共通の罠」を表にする：.prj に EPSG が無い・文字コード・コードの先頭の 0・列名が 10 文字で切れる・版の出る順・1 ファイルの大きさ。取り込み側の挙動に効くものは、ここで分かる
-- データごとに書くもの：入口・最新の版・URL の形・中身（目録）・SRID・文字コード・列・大きさ・ライセンス・出典の文言・線の流儀
+- 最初に「共通の罠」を表にする：.prj に EPSG が無い・文字コード・コードの先頭の 0・列名が 10 文字で切れる・バージョンの出る順・1 ファイルの大きさ。取り込み側の挙動に効くものは、ここで分かる
+- データごとに書くもの：入口・最新のバージョン・URL の形・中身（目録）・SRID・文字コード・列・大きさ・ライセンス・出典の文言・線の流儀
 - 最後に書くもの：「シナリオにする優先順位」（コードで結べる境界が最優先。code_join の参照データになる）と「未確認のこと」
 
 ## 3. 雛形を写す
@@ -151,7 +151,7 @@ cp -R plugin-api/template plugins/<id>
 | 欄 | 書き方 |
 |---|---|
 | `id`・`apiVersion` | ディレクトリ名と、`1`（`PLUGIN_API_VERSION`） |
-| `version` | パックの版（semver） |
+| `version` | パックのバージョン（semver） |
 | `kind` | パックの種類：`region`（省略時。地域）・`language`（言語。文字コード・語の辞書・値の読み方・手引きの訳）・`crs`（測地系。SRID の表）・`import`（取り込みだけ）・`bundle`（まとめ。`packs: [{ "path" }]` に中のパックを並べるだけ）。国・地域のパックを作るとき、その言語・測地系が kazamap に無ければ、地域のパックとは別のパックにする（us・en_us・us_crs を us_all でまとめた形） |
 | `rank` | 任意。並びの順位（小さいほど先・省略は 0）。同じ SRID の番号・測地系・文字コード・ベースマップ・書体の id を別のパックも持つとき、先のパックのものが勝つ |
 | `name` | ロケール → 国・地域の名前（`{ "en_US": "Kenya", "ja_JP": "ケニア" }`）。kazamap のロケールは `ja_JP`・`en_US` |
@@ -172,7 +172,7 @@ cp -R plugin-api/template plugins/<id>
 - `ScenarioDef` の必須の欄：`id`・`group`・`title`・`publisher`・`version`・`licenseClass`・`license`・`attribution`・`homepage`
   - `licenseClass`：`public_domain`・`open`（CC BY・ODbL など）・`commercial_ok`・`noncommercial`・`partial`・`usage_dependent` のどれか。迷ったら厳しいほうを選ぶ
   - `license`：規約の要約を英語で書く。条件・禁止を落とさない
-  - `attribution`：規約が求める出典の文言。規約に無ければ「Source: <機関>, <データ名> <版>」
+  - `attribution`：規約が求める出典の文言。規約に無ければ「Source: <機関>, <データ名> <バージョン>」
   - `boundaryPolicy`：境界のデータには必ず書く（実効支配・その国・地域の主張など。§1 の 6）
 - `acquire`（自動取得）：
   - `hosts`：ホスト名だけを書く（リダイレクト先も）。`files`：`{ url, entry }`（`entry` は zip の中で読むファイル）。URL は https で、ホストは固定にする
@@ -187,7 +187,7 @@ cp -R plugin-api/template plugins/<id>
 - `plan`（取り込みの初期値）：
   - `format`：`shapefile`・`geojson`・`gpkg`・`filegdb`・`csv` など（`shared/ingest/duckdb_types.ts`）
   - `columns`：元の列名 → 小文字の名前と型。コードの列は `text` にする。値に掛ける正規化は `normalize` に書く（コアの `half_width`・`hyphen`・`number` か、このパックの `normalizers` の id）。見本は us（`plugins/us_all/us/shared/scenarios.ts`）の ACS・GNIS
-    - ファイルのテンプレートの `only` を使うと、範囲の値ごとに URL・中の名前を分けられる（版の年が値ごとに違うものなど）
+    - ファイルのテンプレートの `only` を使うと、範囲の値ごとに URL・中の名前を分けられる（バージョンの年が値ごとに違うものなど）
     - `columns` を省略すると、kazamap は元の列を名前・型のまま取り込む（列が多いもの・ファイルごとに列が違うもの）。英字を小文字にするなら `column_case: "lower"` を書く（`L01_001` → `l01_001`。大文字のままだと SQL で引用符が要る）。参照データ（`provides`）と `dissolve` では省略できない
   - `geometry`：`{ type: "native", column: "geom", srid }`。CSV の座標の列なら `{ type: "xy", x, y, srid, column }`。ジオメトリが無ければ `{ type: "none" }`。`srid` は .prj から決める
   - `defaultTable`・`fileImportable`・`indexes`
@@ -214,7 +214,7 @@ cp -R plugin-api/template plugins/<id>
 - `sameTableAs: "<id>.<種類>"`：ほかの種類と同じテーブルを使うときに書く（境界のテーブルをジオコーダの粗い段にも使う、など。見本は us の `us.zcta_point`）
   - app.yaml にこの種類のキーが無ければ、kazamap は先の種類のテーブルを使い、取り込むシナリオも先の種類のものになる
   - 条件：列が先のシナリオの `plan.columns` にあること・先の種類が `sameTableAs` を持たないこと。この種類は `provides` にできない
-- 参照データを code_join（表のコードの列 → 境界）で使うには、コードのキー（5.5。コード）が要る。データだけのパックなら参照データまでにしておき、コードのキーは次の版で追加してもよい
+- 参照データを code_join（表のコードの列 → 境界）で使うには、コードのキー（5.5。コード）が要る。データだけのパックなら参照データまでにしておき、コードのキーは次のバージョンで追加してもよい
 
 ### 5.3 SRID（`srid`）
 
@@ -244,7 +244,7 @@ cp -R plugin-api/template plugins/<id>
   - `tone`：地図の明るさ（`"dark"` 暗い／`"light"` 淡い／`"imagery"` 写真。省略は淡い）。写真・暗い地図には必ず付ける。プレビュー・選んだものの強調の色は、この区分ごとの kazamap の既定で描く
   - `colors`：任意（`{ active?, palette?, halo?, fill_opacity? }`。色は `#rrggbb`・`palette` は 2〜10 色・`fill_opacity` は 0〜1）。区分の既定で見づらい地図だけに書く（書かないのが基本）
 - `fonts`：その国・地域の文字の書体（Noto など）。原本は `data/fonts.json` に宣言する（見本は all_jp の jp の `data/fonts.json`）
-  - `sources`：fontstack・版を固定した URL（.otf / .ttf。作った pbf の .zip なら、中のディレクトリ `dir` も）・sha256
+  - `sources`：fontstack・バージョンを固定した URL（.otf / .ttf。作った pbf の .zip なら、中のディレクトリ `dir` も）・sha256
   - `license`：SPDX の識別子・全文の URL・sha256
   - 取得と pbf の生成はコアの `webui/fonts/build_all.sh` が行う。パックはシェルを持たない
 - `words`：合計行（`totalRow`）・注記行（`noteRowPatterns`）・負号・コードの列名（`codeColumn`）・座標の列名（`axis`）。その言語の語は言語のパックに置く。地域の慣習の列名（us の `geoid`・`intptlon` など）は地域のパックに置く
@@ -311,19 +311,19 @@ cd api && npm run plugin:typecheck && KAZAMAP_PLUGINS=<id> node ../plugin-api/ge
 - 型検査：パックの型がコントラクトと合うかを見る。`gen.mjs` で `shared/plugins.gen.ts` にこのパックを入れてから、api の `tsc` を回す。パックを `plugins/` の外に置いているなら `node ../plugin-api/gen.mjs --plugins <パックの親のディレクトリ>`。終わったら `node ../plugin-api/gen.mjs` で元に戻す
 - **取得の URL を HEAD で確認する**：golden の `downloads` の URL を何本か（範囲の端・全部を選んだとき）`curl -sIL` に掛け、200 が返るかを見る。ハーネスは取りに行かない
 
-### 前の版との差分を見る（`--base`）
+### 前のバージョンとの差分を見る（`--base`）
 
-すでにあるパックを直すときは、`--base` に前の版を渡す。`check.ts` は、前の版と今の版の写しを比べ、変わったものだけを危険度の段（L0〜L4）と一緒に出す。パックのリポジトリの CI がプルリクエストに付ける段のラベル（`risk/L0`〜`risk/L4`）も、これと同じ判定で決まる（段と、段ごとに誰が見るかは雛形の `CONTRIBUTING.md`）。
+すでにあるパックを直すときは、`--base` に前のバージョンを渡す。`check.ts` は、前のバージョンと今のバージョンの写しを比べ、変わったものだけを危険度の段（L0〜L4）と一緒に出す。パックのリポジトリの CI がプルリクエストに付ける段のラベル（`risk/L0`〜`risk/L4`）も、これと同じ判定で決まる（段と、段ごとに誰が見るかは雛形の `CONTRIBUTING.md`）。
 
 ```bash
 cd api && npx tsx ../plugin-api/check.ts ../plugins/<id> --official --base origin/main
 ```
 
-- `--base` には、パックの git の ref（`origin/main`・`HEAD~1`・タグ）か、前の版のパックのディレクトリを渡す。ref を渡すと、`check.ts` は `git archive` で前の版を一時ディレクトリに出して読む。パックが git の直下にあっても（パックのリポジトリ）、リポジトリの中の 1 ディレクトリでも（`plugins/us_all/us`）動く
+- `--base` には、パックの git の ref（`origin/main`・`HEAD~1`・タグ）か、前のバージョンのパックのディレクトリを渡す。ref を渡すと、`check.ts` は `git archive` で前のバージョンを一時ディレクトリに出して読む。パックが git の直下にあっても（パックのリポジトリ）、リポジトリの中の 1 ディレクトリでも（`plugins/us_all/us`）動く
 - fork から出すなら、元のリポジトリをリモートに追加して `git fetch` し、その `main` を渡す（`--base upstream/main`）。CI もプルリクエストの向き先の `main` と比べる
-- 前の版にそのパックが無ければ、すべてを「追加した」として出す（新しいパック）
-- 前の版を読めないとき（コアのコントラクトが変わった直後など）や、コードの検査に落ちるときは、全体が L4 になり、全文の一覧が出る
-- 全文の一覧も見たいときは `--full` を付ける。`--json <file>` を付けると、段・変わったもの・今の版の写しを JSON で書く（CI が使う）
+- 前のバージョンにそのパックが無ければ、すべてを「追加した」として出す（新しいパック）
+- 前のバージョンを読めないとき（コアのコントラクトが変わった直後など）や、コードの検査に落ちるときは、全体が L4 になり、全文の一覧が出る
+- 全文の一覧も見たいときは `--full` を付ける。`--json <file>` を付けると、段・変わったもの・今のバージョンの写しを JSON で書く（CI が使う）
 - L4（`shared/`・`test/` の外のコード・ビルドと CI で動くもの・道具の設定・`kazamap-plugin.json` の `apiVersion`／`kind`／`packs` など）の変更は、外の人のプルリクエストでは受け付けない。issue に書いてもらい、メンテナが直す
 
 ## 8. 画面で確認する（任意・人が見るとき）
@@ -338,7 +338,7 @@ cd api && npx tsx ../plugin-api/check.ts ../plugins/<id> --official --base origi
 - 公式のパックにするなら、プルリクエストに**レビュー依頼**を書く：取得のホスト・SQL の式（あれば）・境界の線の流儀・ライセンスの区分の判断。これらは AI の判定だけではマージしない
 - すでにある公式のパックを直すプルリクエストなら、§7 の `--base` の結果（段と変わったもの）を本文に貼る。それぞれの事実をどこで読んだか（機関のページ・仕様書）も書く。コミットには sign-off（`git commit -s`）を付ける
 - パックのリポジトリでは、メンテナも含めて fork からプルリクエストを出す（リポジトリの中にブランチ・タグを作れない。段の判定を偽れないようにするため）。段が L2 以上なら、コアのレビュー役が最後のコミットを承認するまでマージできない（push し直すと承認もやり直し）
-- 公式の署名：メンテナが `kazamap-plugin.json` の `version` を上げ（コアのレビュー役の承認が要る）、それが `main` に入ると、CI が署名 `kazamap-plugin.sig` をリリース `v<版>` に添付する。署名はコミットしない。流れと設定は [plugin-api/ci/README.md](../../../../../plugin-api/ci/README.md)
+- 公式の署名：メンテナが `kazamap-plugin.json` の `version` を上げ（コアのレビュー役の承認が要る）、それが `main` に入ると、CI が署名 `kazamap-plugin.sig` をリリース `v<バージョン>` に添付する。署名はコミットしない。流れと設定は [plugin-api/ci/README.md](../../../../../plugin-api/ci/README.md)
 - 調査の表（`docs/research.md`）も一緒に出す。配布元のページ・URL・規約は変わるので、変わったら表と定義を直す
 
 ## 完了の条件（チェックリスト）
@@ -362,7 +362,7 @@ cd api && npx tsx ../plugin-api/check.ts ../plugins/<id> --official --base origi
 - 雛形：[`plugin-api/template_import/`](../../../../../plugin-api/template_import/)（見本のシナリオ 1 つ・`detect` の見本・CI）。`cp -R plugin-api/template_import plugins/<id>` で写し、`template_import` を `<id>` に置き換える
 - **持てる欄は `scenarioGroups`・`scenarios`・`references`・`texts` だけ**。ほかの欄（`normalizers`・`codeKeys`・`grids`・`readers`・`geocoders`・`basemaps`・`srid` など）を書くと、起動時にそのパックだけ読み込まれない。コードを持つ部品は地域パックで作る（信頼の扱い＝人のレビューが要るため）
 - マニフェストに `bbox` は書かない（書くと読み込まれない）。`regions` にも書かない。ビルドに入っていれば有効（まとめのパックの中なら、同じまとめの地域のパックに従う）
-- シナリオの形は地域パックの §5.1 と同じ。取り込み画面の「シナリオとして残す」で保存したシナリオを書き出した JSON（手引き `docs/guide/import-scenarios.md` §5）の `plan`・`seriesRules` をそのまま写し、空欄の配布元・ライセンス・出典・版・`homepage` を埋めれば、パックのシナリオになる
+- シナリオの形は地域パックの §5.1 と同じ。取り込み画面の「シナリオとして残す」で保存したシナリオを書き出した JSON（手引き `docs/guide/import-scenarios.md` §5）の `plan`・`seriesRules` をそのまま写し、空欄の配布元・ライセンス・出典・バージョン・`homepage` を埋めれば、パックのシナリオになる
 - 列の正規化（`normalize`）に書けるのはコアのものだけ（取り込みのパックは値の読み方を持てない）。座標をコードで結ぶ・ジオコーディングは、地域パックのコードのキー・ジオコーダの id を名指しする（その地域パックを外したビルドでは Plan が通らない）
 - `acquire`（自動取得）も書ける。取得のホストは地域パックと同じく判定（§7）で人がレビューし、同じ実行時の守りもかかる
 - 確認は地域パックと同じ（§6・§7）。`detect` を書いたら `test/contract.json` に当たるファイル・当たらないファイルの見本を書く

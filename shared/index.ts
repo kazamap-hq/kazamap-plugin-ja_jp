@@ -78,7 +78,7 @@ const pack: RegionPack = {
                 rn_file: "{file} をこのファイルと同じ場所に置いてください。",
                 token_setup: "runApp の前に 1 回呼んでください（アクセストークンは書き出しに入れていません）。",
                 token: "アクセストークンは書き出しに入れていません。",
-                older: "古い版：{code}",
+                older: "古いバージョン：{code}",
                 rn_v10: "v10：{code}",
                 carto_title: "{name}：kazamap から CartoCSS に書き出したもの（MapLibre の style の損失ありの近似）。Mapnik {version}",
                 carto_sublayer: "{name} · サブレイヤ {n}（{id}）",
