@@ -5,7 +5,7 @@
 
 [`quick-compose.html`](../../../../../installation/customize/quick-compose.html) は `file://` で動く 1 枚のページ（HP の `/start/compose/` も同じページ）。項目を選ぶと、`stack/` に置くファイルを 2 つ作る：
 
-- **`.env`**：変えた項目だけを値として書く。既定のままの項目はコメントで既定を見せる（`# WEBUI_PORT=8080`）。版を上げて既定が変わったら、新しい既定が効く
+- **`.env`**：変えた項目だけを値として書く。既定のままの項目はコメントで既定を見せる（`# WEBUI_PORT=8080`）。バージョンを上げて既定が変わったら、新しい既定が効く
 - **`docker-compose.override.yml`**：`stack/docker-compose.yaml` と違うところだけ。サービスを外す `profiles`、外の Redis を使うときの `tile` の `depends_on: !reset []`、本体の compose が渡していない変数（詳細設定・`KZ_ENV_*`・`KZ_CONFIG_KEY`）を追加する `environment`
 
 秘密（`TILE_SERVER_API_KEY` など）はブラウザの中の `crypto.getRandomValues` で作る。ページはどこにも何も送らない。危ない選択（`0.0.0.0` で出す・`WEBUI_CSP_MODE=off`・短い API キー）には注意の印が付くが、止めはしない。

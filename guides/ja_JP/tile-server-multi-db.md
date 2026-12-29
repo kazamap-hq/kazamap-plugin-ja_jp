@@ -9,7 +9,7 @@
 ## 1. できること
 
 - **テナント**：DB 1 つが 1 つの*テナント*で、`CONFIG_DIR/servers.yaml` に名前を付けて書く。名前は公開の値（URL に出る）
-- **テナントごとに分かれるもの**：DB の接続のプール・タイルとレイヤのキャッシュ（Redis のキー・LocalFS のパス）・ジョブ・周期タスク・DB の版の確認・認証。遅い DB・壊れた DB は、**そのテナントだけ**を遅く・503 にする
+- **テナントごとに分かれるもの**：DB の接続のプール・タイルとレイヤのキャッシュ（Redis のキー・LocalFS のパス）・ジョブ・周期タスク・DB のバージョンの確認・認証。遅い DB・壊れた DB は、**そのテナントだけ**を遅く・503 にする
 - **全テナントで共有するもの**：Redis（redis-tile）1 つ・キュー・キャッシュの上限・出力先（`destinations.yaml`）
 - **今の 1 DB の使い方はそのまま**：`db.yaml` はテナント `default` で、接頭辞の無い今の URL（v0）で配る。プロセスは `db.yaml` だけ・`servers.yaml` だけ・両方、のどれでも起動できる
 
@@ -18,7 +18,7 @@
 | タイル | `GET /v1/<テナント>/tiles/<layer_id>/<z>/<x>/<y>.pbf`（`/pmtiles/…`・`/cogs/…` も） | 無し |
 | 管理 | `/v1/<テナント>/layers…`・`/v1/<テナント>/destinations` など（v0 と同じ API） | テナントの `auth`（§4.2） |
 | ステータス | `GET /healthz`・`GET /status`・`GET /v1/<テナント>/status` | §7.1 |
-| 版 | `GET /versions` | 無し |
+| バージョン | `GET /versions` | 無し |
 | テナント `default` | 今の URL のまま | 今のまま（`TILE_SERVER_API_KEY`） |
 
 知らないテナントは 404（`TENANT_GATEWAY`・`tenant_not_found`）。`servers.yaml` の書き方に誤りのあるテナントは 503（`invalid_config`。理由は起動時のログだけ）。
@@ -159,7 +159,7 @@ kazamap-tile config check                       # 今の servers.yaml（と db.y
 kazamap-tile config check --file /tmp/new.yaml  # 置く前の新しいファイル
 ```
 
-形の検査と、全テナントへの接続（DB・版・描画ユーザ）と Redis の確認をする。何も変えない。§5 のセットアップがまだのテナントには、流すコマンドが出る。
+形の検査と、全テナントへの接続（DB・バージョン・描画ユーザ）と Redis の確認をする。何も変えない。§5 のセットアップがまだのテナントには、流すコマンドが出る。
 
 ---
 
@@ -192,7 +192,7 @@ CLI は `all` のコンテナの中で流す（`docker exec`、または `all` �
 | serve | `serve` | ロードバランサ（と CDN） | オートスケール |
 | all | `all` | 内側だけ（内部向けのロードバランサか Service Connect） | 1〜2 |
 
-`all` を先に作る（デプロイする）。migrate を流すのは `all` で、`serve` は流さずに、版が合うまで 503 を返す。
+`all` を先に作る（デプロイする）。migrate を流すのは `all` で、`serve` は流さずに、バージョンが合うまで 503 を返す。
 
 ### 6.2 タスク定義
 
@@ -243,8 +243,8 @@ CLI は `all` のコンテナの中で流す（`docker exec`、または `all` �
 
 ### 7.1 見張る
 
-- `GET /healthz` → `{ result: true, status }`。`status` は `ok`・`degraded`（どれかのテナントの DB に届かない・版が合わない・設定の誤り・Redis に届かない・キューの滞り）・`down`・`unknown`（起動直後の、最初の確認の前）
-- `GET /status`（または `/healthz?detail=1`）を管理者のキーか `TILE_SERVER_STATUS_TOKEN` で：テナントごとに DB に届くか・DB の版・プールの数（**`waiting` が増え続けるのが、つまりの最初の兆し**）・作っている最中のタイル、キューごとに件数といちばん古い待ちの経過時間。テナントのキー（`auth: none` ならキー無し）では、`/v1/<テナント>/status` でそのテナントの分だけ。ホスト名・ユーザ名・SQL・ジョブの中身は出さない
+- `GET /healthz` → `{ result: true, status }`。`status` は `ok`・`degraded`（どれかのテナントの DB に届かない・バージョンが合わない・設定の誤り・Redis に届かない・キューの滞り）・`down`・`unknown`（起動直後の、最初の確認の前）
+- `GET /status`（または `/healthz?detail=1`）を管理者のキーか `TILE_SERVER_STATUS_TOKEN` で：テナントごとに DB に届くか・DB のバージョン・プールの数（**`waiting` が増え続けるのが、つまりの最初の兆し**）・作っている最中のタイル、キューごとに件数といちばん古い待ちの経過時間。テナントのキー（`auth: none` ならキー無し）では、`/v1/<テナント>/status` でそのテナントの分だけ。ホスト名・ユーザ名・SQL・ジョブの中身は出さない
 - `kazamap-tile status`：同じものを**全タスクの分**（各タスクが自分の様子を Redis に置く）。ok でなければ終了コード 1
 - ログ：様子が変わるたびに `[STATUS]` の 1 行（例：`[STATUS] degraded (was ok): tenant "city-a": db_unreachable (55000)`）。これでアラームを作る（CloudWatch のメトリクスフィルタ）。起動時・reload の `[SECURITY]`・`[CONFIG]` の行もアラームにする価値がある
 
@@ -268,11 +268,11 @@ CLI は `all` のコンテナの中で流す（`docker exec`、または `all` �
 2. 待ちのジョブはキューに残り、`unknown_tenant` で失敗する。`kazamap-tile queue clean <キュー> --failed --tenant <名前>` で消す
 3. tile-server はそのテナントのスキーマ・ロールを消さない。要らなければ DB の管理者が消す
 
-### 7.4 tile-server の版を上げる
+### 7.4 tile-server のバージョンを上げる
 
-- 新しいイメージをデプロイする。`all` のタスクが起動時に全テナントの migrate を流す（DB ごとに lock を取るので、2 つのタスクが同時に流すことはない）。古い版の `serve` は配り続ける
+- 新しいイメージをデプロイする。`all` のタスクが起動時に全テナントの migrate を流す（DB ごとに lock を取るので、2 つのタスクが同時に流すことはない）。古いバージョンの `serve` は配り続ける
 - `system_role` のあるテナント（持ち主のロールと接続ユーザを分けた形）は、起動時には **migrate を流さない**。デプロイの後に `kazamap-tile migrate --tenant <名前> --su-user <管理ユーザ>` を流す（`--all` も使える。`--all` ではパスワードを `~/.pgpass` かその場の入力で渡す。同じパスワードを全ホストへ送らないよう、`--su-password`・`PGPASSWORD` は受け付けない。その場の入力は管理ユーザ・ホスト・ポートごとに 1 度だけ聞くので、同じサーバのテナントは 1 回で済む）。流すまで、そのテナントは 503（`DB_VERSION_GATEWAY`・`su_user_upgrade`）
-- サーバの系統（`migrate --server`）が要る版上げは、リリースノートにそう書く
+- サーバの系統（`migrate --server`）が要るバージョンアップは、リリースノートにそう書く
 
 ### 7.5 キュー
 
@@ -306,8 +306,8 @@ kazamap-tile tenant move city-a --database gis2 --system-role kazamap_tile_owner
    - サーバが TLS を受けないなら、今のブロックにも `ssl` が無いときだけ TLS なしで進める
    - その後、新しいブロックを出して（パスワードは出さない・PEM は指紋で）、続けるかを聞く（この問いは `--yes` で省ける）
 3. **新しい DB**：`tenant setup`（§3.1・§5 の 4）と同じ。持ち主のロール・スキーマ・ユーザが無ければ作り、前からあるユーザには LOGIN と `servers.yaml` のパスワードを付け直し、migrate を流して `render_select` を GRANT する。`render_select` のテーブルが無ければ一覧を出して続けるかを聞く（それを使うレイヤは失敗する）。`--allow-missing-select` なら聞かずに続ける。`--yes` では続けない。続けなければ、新しい DB には何も残らない
-4. **ブロック**：このテナントのブロックだけを書き換える（ブロックの中のコメントは消える。ほかのテナントと 1 桁目のコメントは残る）。ファイルなら `tenant add` と同じに書く（前のファイルは `.bak`。その間にほかの人が書き換えていたら書かない）。SSM なら、このテナントを持つパラメータ 1 つだけを、読んだ後にほかの人が書いていないことを確認してから書き換え、戻すときの版を出す
-5. **`reload`**（§7.2）。`--no-reload` なら流さない。`reload` が通らなければ、ブロックは新しいもの・タスクは古い接続先のままになる。古いブロックに戻す方法（`.bak` か SSM の版）を出す
+4. **ブロック**：このテナントのブロックだけを書き換える（ブロックの中のコメントは消える。ほかのテナントと 1 桁目のコメントは残る）。ファイルなら `tenant add` と同じに書く（前のファイルは `.bak`。その間にほかの人が書き換えていたら書かない）。SSM なら、このテナントを持つパラメータ 1 つだけを、読んだ後にほかの人が書いていないことを確認してから書き換え、戻すときのバージョンを出す
+5. **`reload`**（§7.2）。`--no-reload` なら流さない。`reload` が通らなければ、ブロックは新しいもの・タスクは古い接続先のままになる。古いブロックに戻す方法（`.bak` か SSM のバージョン）を出す
 6. 古い接続先はそのまま残し、どこに残っているかを出す
 
 **オプション**
@@ -315,7 +315,7 @@ kazamap-tile tenant move city-a --database gis2 --system-role kazamap_tile_owner
 | オプション | 中身 |
 |---|---|
 | `--system-role <ロール>` | 新しい持ち主のロール（ブロックにも書く）。**持ち主のロールを使っていて、同じサーバの別の database へ移すときは要る**。古い持ち主のロールは古い database のスキーマも持っているので、`tenant setup` は新しい database の持ち主にしない（止めて、そう出す） |
-| `--copy-system` | 古い DB のレイヤの定義と地図の style を新しい DB に写す。データと一緒に tile-server のスキーマを restore していないときに使う。両方の DB の tile-server の版が同じであること（違えば先に古い側で `kazamap-tile migrate --tenant <名前>`）と、新しい側がまだ空であること（restore で来ていれば `--copy-system` なしで流し直す）が要る。キャッシュ・ジョブ・エラーの記録は写さない。タイルは作り直す |
+| `--copy-system` | 古い DB のレイヤの定義と地図の style を新しい DB に写す。データと一緒に tile-server のスキーマを restore していないときに使う。両方の DB の tile-server のバージョンが同じであること（違えば先に古い側で `kazamap-tile migrate --tenant <名前>`）と、新しい側がまだ空であること（restore で来ていれば `--copy-system` なしで流し直す）が要る。キャッシュ・ジョブ・エラーの記録は写さない。タイルは作り直す |
 | `--drop-old` | `reload` が全部のタスクに届いた後に、古い接続先を消す：古い DB の tile-server のスキーマ 2 つと、古いサーバのこのテナントのロール（下で詳しく）。`--no-reload` とは一緒に使えない |
 | `--old-su-user <ユーザ>`・`--old-su-password` | `--drop-old` で使う古いサーバの管理ユーザ（省けば `--su-user` と同じ名前。`--su-password` を使い回すのは、新旧が同じホスト・ポートのときだけ） |
 | `--ca <PEM のファイル>`・`--ca-fingerprint <sha256>`・`--servername <名前>` | 証明書（流れの 2） |
@@ -341,7 +341,7 @@ kazamap-tile tenant move city-a --database gis2 --system-role kazamap_tile_owner
 
 - `kazamap-tile status`：テナントが `ok`
 - 古い接続先に向けて積んだジョブは `tenant_target_changed` で失敗する（§9）
-- `[CLI_AUDIT]` の行に残る（新旧の接続先・証明書の信じ方と指紋・SSM の版・`--drop-old` で消したもの）。パスワードは出さない
+- `[CLI_AUDIT]` の行に残る（新旧の接続先・証明書の信じ方と指紋・SSM のバージョン・`--drop-old` で消したもの）。パスワードは出さない
 
 ---
 
@@ -366,17 +366,17 @@ kazamap-tile tenant move city-a --database gis2 --system-role kazamap_tile_owner
 | 404 `TENANT_GATEWAY` `tenant_not_found` | このタスクの `servers.yaml` にそのテナントが無い。SSM を書き換えたなら `reload` |
 | 503 `TENANT_GATEWAY` `invalid_config` | そのテナントの書き方の誤り。理由は起動時・reload のログ。`kazamap-tile config check` |
 | 503 `DB_VERSION_GATEWAY`（`tenant_setup: true`） | セットアップしていないテナント：`kazamap-tile tenant setup <名前> --su-user …` |
-| 503 `DB_VERSION_GATEWAY`（`su_user_upgrade: true`） | 版が古く、管理ユーザで上げる必要がある：`kazamap-tile migrate --tenant <名前> --su-user …`（§7.4） |
-| デプロイの途中、新しいタスクで 503 `db_version_too_new` | 古いイメージのタスクが、新しい版で migrate 済みの DB に繋いだ。デプロイを最後まで進める |
+| 503 `DB_VERSION_GATEWAY`（`su_user_upgrade: true`） | バージョンが古く、管理ユーザで上げる必要がある：`kazamap-tile migrate --tenant <名前> --su-user …`（§7.4） |
+| デプロイの途中、新しいタスクで 503 `db_version_too_new` | 古いイメージのタスクが、新しいバージョンで migrate 済みの DB に繋いだ。デプロイを最後まで進める |
 | 503 `render_user_unavailable` | キー無しの要求に描画ユーザが要るのに、ログイン・`SET ROLE` ができない。描画ユーザを直す（§3.2）。tile-server は自分で繋ぎ直す |
 | タスクが起動しない：`servers pull` の失敗 | タスクのロールが SSM のパラメータ（か KMS）を読めない（§6.3） |
 | 起動時の `[SECURITY]` | `auth: none` で描画ユーザが無い・描画ユーザが tile-server の表に届く・同じクラスタのテナントでユーザを共有している、など。行を読み、§3 のとおりに直す |
-| 起動時にコンテナが終わる：`… is not writable by node (uid 1000)` | 前の版（root で動いていた）のイメージで作ったボリューム。メッセージのコマンドで持ち主を 1 回変える。ECS（Fargate）では空のタスクのボリュームを掛けている（§6.6） |
+| 起動時にコンテナが終わる：`… is not writable by node (uid 1000)` | 前のバージョン（root で動いていた）のイメージで作ったボリューム。メッセージのコマンドで持ち主を 1 回変える。ECS（Fargate）では空のタスクのボリュームを掛けている（§6.6） |
 | `tenant_target_changed` で失敗するジョブ | テナントの前の DB に向けて積んだもの（reload で接続先を変える前）。`queue clean --failed --tenant` で消す |
 | `tenant move` が止まる：`the certificate does not name <IP>` | IP でつないでいる。`--servername <証明書の名前>` を渡す（§7.6 の 2） |
 | `tenant move` が止まる：この環境が信じる CA の署名が無く、サーバがルートの CA を送らない | `--ca <PEM のファイル>` で CA を渡す |
 | 同じサーバで `tenant move` が止まる：`the owner role … also owns the schemas in …` | `--system-role` で新しい持ち主のロールを渡す（§7.6。`tenant move` が作る） |
 | `tenant move --copy-system` が止まる：新しい DB の tile-server のスキーマに行がある | restore で来ている。`--copy-system` なしで流し直す |
 | `tenant move` が止まる：SSM parameter … was changed after it was read | その間にほかの人がパラメータを書いた。何も書いていないので、流し直す |
-| `tenant move` が止まる：SSM parameter … is now version N, not M | 同じときにほかの人もパラメータを書いた。どちらの値が残ったか分からないので `reload` はしていない。メッセージのコマンドで版を見比べて値を直し、`kazamap-tile reload` を流す |
+| `tenant move` が止まる：SSM parameter … is now version N, not M | 同じときにほかの人もパラメータを書いた。どちらの値が残ったか分からないので `reload` はしていない。メッセージのコマンドでバージョンを見比べて値を直し、`kazamap-tile reload` を流す |
 | `tenant move` が止まる：the new value of SSM parameter … would be … bytes | そのパラメータのテナントが 4 KB（標準）／8 KB（高度）に収まらない。テナントの一部をほかのパラメータに移す（§4.3）。何も書いていない |

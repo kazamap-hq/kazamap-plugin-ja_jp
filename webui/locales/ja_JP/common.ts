@@ -38,10 +38,10 @@ const COMMON_JA_JP = {
     search: {
         clear: "検索をクリア",
     },
-    /** webui と api の版が合わない（components/build_mismatch.tsx） */
+    /** webui と api のバージョンが合わない（components/build_mismatch.tsx） */
     build: {
-        mismatch: "新しい版が入りました。再読み込みしてください。",
-        deployMismatch: "画面（{webui}）とサーバ（{api}）の版が合いません。管理者に、同じ版のイメージにそろえるよう伝えてください。",
+        mismatch: "新しいバージョンが入りました。再読み込みしてください。",
+        deployMismatch: "画面（{webui}）とサーバ（{api}）のバージョンが合いません。管理者に、同じバージョンのイメージにそろえるよう伝えてください。",
         reload: "再読み込み",
     },
     /** 言語の切り替え（components/languageSelector.tsx）の aria-label */

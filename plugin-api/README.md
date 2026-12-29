@@ -8,9 +8,9 @@ kazamap の言語・地域のパック（`plugins/<id>/`・まとめのパック
 |---|---|
 | `index.ts` | コントラクト：パックが渡す `RegionPack` とその部品の型・定数（`PLUGIN_API_VERSION` など）。依存を持たない |
 | `gen.mjs` | `plugins/*/kazamap-plugin.json` を読み、パックを静的に import する `shared/plugins.gen.ts` を作る（ビルドの前に回る）。取り込むパックの shared を `check_code.ts` に通し、落ちたパックは取り込まない（エラーで理由を出す。例外は `KAZAMAP_PLUGINS_CHECK_EXEMPT` の名指し。結果は中身のハッシュでキャッシュ）。`--list0` で読み込むパックの一覧を出す（CI と書体のビルドが使う）。コードの検査の前に公式の署名を確認し、無いものは `KAZAMAP_PLUGINS_UNSIGNED` の名指しで入れる（結果は plugins.gen.ts の `review`）。`KAZAMAP_PLUGINS=none`（または `--none`）でパック無しでビルドする |
-| `signature.mjs` | 公式の審査の署名：contentHash・署名のファイル（`kazamap-plugin.sig`）の形・検証（id と置き場所の一致・期限・失効・最小の版）・取り込むかの判断。`gen.mjs` が使う。見本は `harness/signature_cases.ts`（`npm run plugin:sig`） |
+| `signature.mjs` | 公式の審査の署名：contentHash・署名のファイル（`kazamap-plugin.sig`）の形・検証（id と置き場所の一致・期限・失効・最小のバージョン）・取り込むかの判断。`gen.mjs` が使う。見本は `harness/signature_cases.ts`（`npm run plugin:sig`） |
 | `sign.mjs` | 署名を出す・確認する（`sign`・`verify`・`public-key`・`hash`。KMS の Ed25519 か、試しの PEM）。パックのリポジトリの署名のジョブが使う |
-| `trust.json` | 信頼の表（公開鍵・失効・最小の版）。鍵が 1 つも無いあいだは、未署名のパックを警告して取り込む |
+| `trust.json` | 信頼の表（公開鍵・失効・最小のバージョン）。鍵が 1 つも無いあいだは、未署名のパックを警告して取り込む |
 | `ci/` | パックのリポジトリの CI の道具（関門・署名の前の確認・AI の一次レビュー）と設定の手順（`ci/README.md`）。見本は `harness/ci_cases.ts`（`npm run plugin:ci`） |
 | `pack_list_check.mjs` | CI の判定で、`gen.mjs --list0` の一覧から漏れたパック（マニフェストが無い・読めないなどで飛ばされたもの）が置き場所に無いことを見る |
 | `check.ts` | 公式パックの PR の判定。機械で決められるものを落とし、人が見るもの（SQL・取得のホスト・書体・境界の線）を一覧にする。`--base <git の ref かディレクトリ>` で差分のモード（変わった項目ごとの段 L0〜L4・PR 全体の段・人の一覧は変わったものだけ。全文は `--full`・結果の JSON は `--json`） |

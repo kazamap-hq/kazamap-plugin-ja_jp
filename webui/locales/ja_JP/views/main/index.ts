@@ -289,7 +289,7 @@ const MAIN_JA_JP = {
             role_required: "いまのロールが無いので使えません。画面の上でロールを選んでください。（使えるロールが無ければ管理者に付けてもらってください）",
             tile_server_unavailable: "タイルサーバに接続できません。",
             tile_server_error: "タイルサーバがレイヤの登録を受け付けませんでした。",
-            tile_server_db_version: "タイルサーバのデータベースの版が合いません。管理者に確認を依頼してください。",
+            tile_server_db_version: "タイルサーバのデータベースのバージョンが合いません。管理者に確認を依頼してください。",
             tile_server_not_strict: "タイルサーバが厳格モードでないため、安全のために止めています。管理者に確認を依頼してください。",
             not_owner: "この操作は、このレイヤの持ち主か admin だけができます。",
             invalid_visibility: "公開・非公開の指定が正しくありません。",

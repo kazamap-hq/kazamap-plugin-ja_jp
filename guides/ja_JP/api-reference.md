@@ -101,7 +101,7 @@ curl -H "Authorization: Bearer kz_XXXXXXXX" https://map.example.jp/api/tables
 
 ### 4.2 楽観ロック
 
-テーブル・レイヤ・地図を変える `PUT` は、本文に、読んだときの版を入れます（テーブルは `base_updated_at`、レイヤと地図は `base_created_at`）。無ければ 400（`invalid_body`）、その間にほかの人が変えていれば 409（`conflict`）です。409 のときは、読み直してから送り直してください。
+テーブル・レイヤ・地図を変える `PUT` は、本文に、読んだときのバージョンを入れます（テーブルは `base_updated_at`、レイヤと地図は `base_created_at`）。無ければ 400（`invalid_body`）、その間にほかの人が変えていれば 409（`conflict`）です。409 のときは、読み直してから送り直してください。
 
 ## 5. クエリ
 
