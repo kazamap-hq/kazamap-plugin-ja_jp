@@ -9,8 +9,8 @@ const DB_VERSION_JA_JP = {
         db_version_uninitialized: "接続先のデータベースに kazamap の管理用のテーブルがありません。\n管理者に、接続先の設定を確認するよう伝えてください。",
     } as Record<string, string>,
     /** 管理ユーザと普段のユーザを分けた構成でバージョンが古いとき（起動時には上がらない）。下にコマンドを出す */
-    suUserUpgrade: "データベースの更新（migrate）が済んでいません。\nこの構成では起動時に自動では上がりません。管理者に、管理ユーザで次のコマンドを実行するよう伝えてください。",
-    suUserPlaceholder: "<管理ユーザ>",
+    suUserUpgrade: "データベースの更新（migrate）が済んでいません。\nこの構成では起動時に自動では上がりません。管理者に、DB 管理ユーザで次のコマンドを実行するよう伝えてください。",
+    suUserPlaceholder: "<DB 管理ユーザ>",
     versions: "データベース：{db} ／ サーバ：{api}",
     reload: "再読み込み",
     /** 起動中の待ち画面（views/startup.tsx）。普段は一瞬で過ぎる */

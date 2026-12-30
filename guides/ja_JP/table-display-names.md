@@ -1,6 +1,6 @@
 # テーブル・列の表示名とグループ
 
-> 対象：kazamap のデータの一覧を `schema.table` ではなく読みやすい名前で出したい・テーブルをグループに分けたい人。テーブルの持ち主（DB で `COMMENT ON` を書く）と、テーブルの設定を変えられる kazamap の利用者。
+> 対象：kazamap のデータの一覧を `schema.table` ではなく読みやすい名前で出したい・テーブルをグループに分けたい人。テーブルの所有者（DB で `COMMENT ON` を書く）と、テーブルの設定を変えられる kazamap の利用者。
 > 英語版はコアの [`docs/guide/table-display-names.md`](../../../../../docs/guide/table-display-names.md)。**節の番号は英語版と揃えること**。
 
 ---
@@ -65,7 +65,7 @@ COMMENT ON COLUMN public.city_points.code IS 'kz[団体コード] 5 桁（JIS X 
 
 ## 5. 変えられる人
 
-- コメント：DB で `COMMENT ON` を実行できる人（テーブル・スキーマの持ち主）
+- コメント：DB で `COMMENT ON` を実行できる人（テーブル・スキーマの所有者）
 - kazamap の値：テーブルの設定を変えられる利用者（タグ・キー列と同じ権限）。ほかの人は値を見られるが変えられない（欄は無効になり、列の鉛筆と見出しの右クリックの項目は出ない）
 - AI のツール（MCP）も同じ値を読む・変える：`list_tables`・`describe_table`・`update_table_meta`（MCP の手引きを参照）
 

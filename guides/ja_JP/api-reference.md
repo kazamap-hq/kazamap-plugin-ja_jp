@@ -3,7 +3,7 @@
 > 対象：API キーで kazamap をプログラムから使う人。
 > 英語版はコアの [`docs/guide/api-reference.md`](../../../../../docs/guide/api-reference.md)。**見出しの番号は英語版と揃えること**。
 > 出典：`api/src/service/*.ts`（道の定義）・`api/src/gateway/auth.ts`（認証）・`api/src/manager/api_gateway.ts`（応答の形）。
-> ここに書くのは「公開の API」として約束する道だけ（MCP の道具が呼ぶ道・タイルの許可・取り込み・定期実行・データの書き出し）。ほかの道は画面のためのもので、予告なく変えることがある。
+> ここに書くのは「公開の API」として約束する道だけ（MCP のツールが呼ぶ道・タイルの許可・取り込み・定期実行・データの書き出し）。ほかの道は画面のためのもので、予告なく変えることがある。
 > 「メソッドとパス」の表は golden `api/test/golden/api_reference.ts` が api の定義と照合する（道が実在する・API キーで通る・「書き込み」の列が readOnly と合う）。
 > v0.x の間は互換を約束しない。
 
@@ -13,7 +13,7 @@
 
 kazamap の画面でできることの多くは、API キーを使ってプログラムからも行えます。API の入口は、画面の URL の後ろに `/api` を付けたものです（例：`https://map.example.jp/api/tables`）。
 
-API キーは、マイページの「API キー」で作ります（[個人設定](personal-settings.md) §6）。キーで呼んだときの権限は、キーの持ち主と同じです。
+API キーは、マイページの「API キー」で作ります（[個人設定](personal-settings.md) §6）。キーで呼んだときの権限は、キーの所有者と同じです。
 
 ## 2. 呼び方
 
@@ -27,15 +27,15 @@ curl -H "Authorization: Bearer kz_XXXXXXXX" https://map.example.jp/api/tables
 
 - キーで呼ぶときは、CSRF の対策のヘッダは要りません
 - キーが無効・失効・期限切れなら、本文の無い 401 を返します
-- キーの持ち主が止められているときは、403（`reason` が `user_disabled`）を返します
+- キーの所有者が止められているときは、403（`reason` が `user_disabled`）を返します
 
 ### 2.2 キーのロールと書き込み
 
 - データベースのロールは、キーを作ったときに選んだロールに固まります。画面でロールを切り替えても、キーのロールは変わりません。今のロールは `GET /auth/roles` で分かります
-- ロールを選ばずに作ったキー（簡易モードで、持ち主にロールが無いとき）は、持ち主の既定のロールで動きます
+- ロールを選ばずに作ったキー（簡易モードで、所有者にロールが無いとき）は、所有者の既定のロールで動きます
 - 管理者のキーは、この手引きの道では管理者と同じことができます。ユーザの管理・システム設定の一部・API キーの発行などの画面のための道は、管理者のキーでも 403（`reason` が `api_key_not_allowed`）になります
-- **厳格モード**では、作るときに書き込みを許していないキーは、データや kazamap の定義を変える道（下の表の「書き込み」が ○ のもの）を呼ぶと 403（`reason` が `api_key_write_not_allowed`）になります。簡易モードでは、キーの持ち主と同じく書き込めます
-- SQL の書き込みの文（§5.1）は別で、簡易モードでも、作るときに書き込みを許したキーでなければ流せません（管理者のキーも同じ）
+- **厳格モード**では、作るときに書き込みを許していないキーは、データや kazamap の定義を変える道（下の表の「書き込み」が ○ のもの）を呼ぶと 403（`reason` が `api_key_write_not_allowed`）になります。簡易モードでは、キーの所有者と同じく書き込めます
+- SQL の書き込みの文（§5.1）は別で、簡易モードでも、作るときに書き込みを許したキーでなければ実行できません（管理者のキーも同じ）
 
 ### 2.3 応答の形
 
@@ -65,7 +65,7 @@ curl -H "Authorization: Bearer kz_XXXXXXXX" https://map.example.jp/api/tables
 |---|---|---|
 | `GET /auth/me` | | 自分の情報（uid・名前・kazamap のロール（`admin`・`user`）など。データベースのロールは含みません） |
 | `GET /auth/roles` | | 使えるデータベースのロール。キーで呼ぶと、キーのロールを返します。厳格モードで書き込みを許していないキーなら `read_only: true` も付きます |
-| `GET /system/map` | | 地図の設定（背景地図・書体・タイルの取得先） |
+| `GET /system/map` | | 地図の設定（背景地図・フォント・タイルの取得先） |
 
 ## 4. テーブルと行
 
@@ -80,7 +80,7 @@ curl -H "Authorization: Bearer kz_XXXXXXXX" https://map.example.jp/api/tables
 | `GET /tables/:uid/rows/:key/geom/:column` | | 1 行の形を、編集用の GeoJSON（経緯度）で読む |
 | `POST /tables/:uid/rows` | ○ | 行を追加・変更・削除する（本文の `inserts`・`updates`・`deletes` を 1 つのトランザクションで） |
 | `GET /tables/:uid/refresh` | | マテリアライズドビューの更新の状態 |
-| `POST /tables/:uid/refresh` | ○ | マテリアライズドビューを更新する（202 を返し、裏で流します） |
+| `POST /tables/:uid/refresh` | ○ | マテリアライズドビューを更新する（202 を返し、裏で実行します） |
 
 ### 4.1 行を読む
 
@@ -107,11 +107,11 @@ curl -H "Authorization: Bearer kz_XXXXXXXX" https://map.example.jp/api/tables
 
 | メソッドとパス | 書き込み | 中身 |
 |---|---|---|
-| `POST /queries/run` | | SQL を 1 文流す（§5.1） |
-| `POST /queries/parse` | | SQL を流さずに、文の数と構文の誤りを調べる |
+| `POST /queries/run` | | SQL を 1 文実行する（§5.1） |
+| `POST /queries/parse` | | SQL を実行しずに、文の数と構文の誤りを調べる |
 | `POST /queries/layer` | ○ | SQL をクエリのレイヤとして保存する |
 
-### 5.1 SQL を流す
+### 5.1 SQL を実行する
 
 ```bash
 curl -X POST -H "Authorization: Bearer kz_XXXXXXXX" -H "Content-Type: application/json" \
@@ -126,11 +126,11 @@ curl -X POST -H "Authorization: Bearer kz_XXXXXXXX" -H "Content-Type: applicatio
 | `offset` | 先頭から飛ばす行数（0〜9999） |
 | `sort` | 結果を並べ替える列（`{"column": 列の位置, "desc": true}`） |
 | `search_path` | スキーマ名の文字列の並び（例：`["public"]`。省略は接続の既定。`pg_` で始まる名前は使えません） |
-| `read_only` | `true` なら、書き込みを許された人でも SELECT 以外を流さない（`not_a_query` になります） |
+| `read_only` | `true` なら、書き込みを許された人でも SELECT 以外を実行しない（`not_a_query` になります） |
 
 - 結果の行は、応答の `rows` の 1 つ目の `rows` に入ります
 - 結果の大きさの上限は `query.max_result_bytes` です（[設定のリファレンス](config-reference.md) §4）
-- 書き込みの文を流せるのは、次がすべてそろうときだけです。そろわなければ、SELECT 以外は流せません
+- 書き込みの文を実行できるのは、次がすべてそろうときだけです。そろわなければ、SELECT 以外は実行できません
   - 簡易モードであること（厳格モードでは、いつも読むだけです）
   - `sql_write_access` が `none` でなく、管理者か、管理者が書き込みを許した人であること（[設定のリファレンス](config-reference.md) §4）
   - そのキーを作るときに、書き込みを許していること
@@ -148,8 +148,8 @@ curl -X POST -H "Authorization: Bearer kz_XXXXXXXX" -H "Content-Type: applicatio
 | `POST /layers/:uid/duplicate` | ○ | レイヤを複製する |
 | `PUT /layers/:uid` | ○ | 名前・タグ・スタイルなどを変える（§4.2） |
 | `DELETE /layers/:uid` | ○ | レイヤを消す |
-| `GET /layers/:uid/share` | | レイヤの共有の相手（持ち主と管理者だけ） |
-| `GET /layers/:uid/share/public` | | レイヤの公開リンクの状態（持ち主と管理者だけ） |
+| `GET /layers/:uid/share` | | レイヤの共有の相手（所有者と管理者だけ） |
+| `GET /layers/:uid/share/public` | | レイヤの公開リンクの状態（所有者と管理者だけ） |
 | `GET /maps` | | 地図の一覧 |
 | `GET /maps/:uid` | | 1 つの地図 |
 | `GET /maps/:uid/style.json` | | 地図を MapLibre のスタイルで返す（§6.1） |
@@ -157,12 +157,12 @@ curl -X POST -H "Authorization: Bearer kz_XXXXXXXX" -H "Content-Type: applicatio
 | `POST /maps` | ○ | 地図を作る |
 | `PUT /maps/:uid` | ○ | 地図を変える（§4.2） |
 | `DELETE /maps/:uid` | ○ | 地図を消す |
-| `GET /maps/:uid/share` | | 地図の共有の相手（持ち主と管理者だけ） |
-| `GET /maps/:uid/share/public` | | 地図の公開リンクの状態（持ち主と管理者だけ） |
+| `GET /maps/:uid/share` | | 地図の共有の相手（所有者と管理者だけ） |
+| `GET /maps/:uid/share/public` | | 地図の公開リンクの状態（所有者と管理者だけ） |
 | `GET /shares/users` | | 共有の相手の候補（`?q=` に名前かメールアドレスの一部を 2 文字以上。10 件まで） |
 | `GET /rasters` | | 取り込んだ画像の一覧（全員の分） |
 
-共有を変える道は、この手引きには含めません。共有を変えたいときは、画面で行ってください（MCP の道具 `draft_share` は、共有の画面を開く下書きを作ります）。
+共有を変える道は、この手引きには含めません。共有を変えたいときは、画面で行ってください（MCP のツール `draft_share` は、共有の画面を開く下書きを作ります）。
 
 ### 6.1 レイヤや地図をスタイルとして読む
 
@@ -171,7 +171,7 @@ curl -X POST -H "Authorization: Bearer kz_XXXXXXXX" -H "Content-Type: applicatio
 `style.json5` は、人が読むためと `@kazamap/style` のための、同じスタイルです。レイヤが kazamap 形式で、コメントが付きます。地図ライブラリはそのままでは読めません。
 
 - 含められなかったレイヤなどの注意は、`metadata["kazamap:export"].issues` に入ります。`style.json5` では先頭のコメントにも出ます
-- タイルと書体の URL は、kazamap の画面の URL で始まります。設定していないと 409（`public_url_required`）になります（[kazamap の画面の URL](public-url.md)）
+- タイルとフォントの URL は、kazamap の画面の URL で始まります。設定していないと 409（`public_url_required`）になります（[kazamap の画面の URL](public-url.md)）
 - SQL を見せない共有のレイヤは 403（`sql_hidden`）になります
 - 厳格モードでは、スタイルを読めても、非公開のレイヤのタイルには別に許可が要ります（[非公開のタイル](private-tiles.md)）
 

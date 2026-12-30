@@ -1,7 +1,7 @@
 # 公開データの一覧
 
 > 対象：kazamap で取り込める公開データと、そのライセンスを知りたい人。
-> 英語版はコアの [`docs/guide/data.md`](../../../../../docs/guide/data.md)。どちらも全世界の層（`shared/plugin/global`）から `api/test/golden/guide_data.ts` が作る。直接編集せず、全世界の層を変えたら `api/` で `UPDATE_GOLDEN=1 npx tsx test/golden/guide_data.ts` を流すこと。
+> 英語版はコアの [`docs/guide/data.md`](../../../../../docs/guide/data.md)。どちらも全世界の層（`shared/plugin/global`）から `api/test/golden/guide_data.ts` が作る。直接編集せず、全世界の層を変えたら `api/` で `UPDATE_GOLDEN=1 npx tsx test/golden/guide_data.ts` を実行すること。
 
 ---
 

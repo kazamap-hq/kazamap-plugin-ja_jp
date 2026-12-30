@@ -16,7 +16,7 @@ const RASTER_JA_JP = {
     colors_full: "フルカラー",
     colors_n: "{n} 色",
     colors_hint: "色を減らすとファイルが小さくなります",
-    raster_hint: "画像は保存した見た目で描きます。見た目を変えたら生成し直してください",
+    raster_hint: "画像は保存したスタイルで描きます。スタイルを変えたら生成し直してください",
     // 一覧の列
     history_format: "形式",
     // 画像タイルの URL のダイアログ（レイヤのメニュー・地図の一覧のメニュー）
@@ -39,9 +39,9 @@ const RASTER_JA_JP = {
     },
     // 地図の seed・書き出し（レイヤのダイアログを地図に使うときに差し替える文）
     map: {
-        seed_intro: "地図「{name}」の画像タイルを、決めた範囲とズームで先に作っておきます。どのレイヤにも行の無い区画は、その下のズームごと飛ばします。",
+        seed_intro: "地図「{name}」の画像タイルを、決めた範囲とズームで先に作っておきます。どのレイヤにも行の無いタイルは、その下のズームごと飛ばします。",
         whole: "地図全体",
-        whole_hint: "置いたレイヤのデータの範囲を合わせた範囲です。（タイルサーバが始めるときに引きます）",
+        whole_hint: "置いたレイヤのデータの範囲を合わせた範囲です。（タイルサーバが始めるときに取得します）",
         seed_history: "この地図の seed",
         pmtiles_intro: "地図「{name}」の画像タイルを、決めたズームで PMTiles（1 ファイル）に書き出します。範囲は置いたレイヤのデータの範囲を合わせたものです。",
         pmtiles_history: "この地図の書き出し",
@@ -50,19 +50,19 @@ const RASTER_JA_JP = {
     pmtiles_intro_raster: "「{name}」の画像タイルを、決めたズームで PMTiles（1 ファイル）に書き出します。範囲はデータ全体です。",
     // 自動 seed・自動の書き出し
     auto_seed_raster: "画像も生成する",
-    auto_seed_raster_hint: "作り直しのときと見た目を変えたときに、同じズームまで画像も生成します",
+    auto_seed_raster_hint: "キャッシュを作り直すときとスタイルを変えたときに、同じズームまで画像も生成します",
     auto_pmtiles_raster: "画像の PMTiles も書き出す",
-    auto_pmtiles_raster_hint: "同じズーム・出力先に画像の PMTiles も書き出します。見た目を変えたときは画像だけ書き出し直します",
-    raster_latest: "画像の最新",
+    auto_pmtiles_raster_hint: "同じズーム・出力先に画像の PMTiles も書き出します。スタイルを変えたときは画像だけ書き出し直します",
+    raster_latest: "最新の画像",
     // seed・書き出しの失敗（レイヤのダイアログの文に無いもの）
     errors: {
-        no_style: "画像を描くための見た目がまだありません。（レイヤ・地図を保存すると作られます）",
+        no_style: "画像を描くためのスタイルがまだありません。（レイヤ・地図を保存すると作られます）",
         raster_disabled: "タイルサーバが画像を描けない構成です。",
-        export_stale: "途中で見た目かデータが替わりました。もう一度始めてください。",
+        export_stale: "途中でスタイルかデータが変わりました。もう一度始めてください。",
         export_empty: "書き出すタイルがありませんでした。",
         export_too_large: "タイルの数が上限を超えます。ズームを狭めてください。",
         seed_empty: "置いたレイヤに行がありません。",
-        not_owner: "地図の持ち主か admin だけができます。",
+        not_owner: "地図の所有者か admin だけができます。",
         no_raster_style: "この地図の画像を作れません。（見えるレイヤが置かれていません）",
         raster_url_fixed: "URL に地図の uid を使う設定なので、作り直せません。",
         tile_server_unavailable: "タイルサーバに接続できません。",

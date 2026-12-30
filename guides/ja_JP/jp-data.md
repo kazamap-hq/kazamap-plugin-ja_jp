@@ -1,7 +1,7 @@
 # 公開データの一覧：日本
 
 > 対象：日本のパックで kazamap が取り込める公開データと、そのライセンスを知りたい人。
-> kazamap の `api/test/golden/guide_data.ts` が `jp` のパックから作る。直接編集せず、パックを変えたら `api/` で `UPDATE_GOLDEN=1 npx tsx test/golden/guide_data.ts` を流すこと。
+> kazamap の `api/test/golden/guide_data.ts` が `jp` のパックから作る。直接編集せず、パックを変えたら `api/` で `UPDATE_GOLDEN=1 npx tsx test/golden/guide_data.ts` を実行すること。
 
 ---
 
