@@ -145,6 +145,9 @@ const SETUP_JA_JP = {
     // マスターから作る白地図（setup_wizard/generated_basemaps.tsx。始めるボタンの上の囲みと、適用の画面の進み具合）
     generated: {
         title: "行政区画の白地図を、この kazamap の中で作りますか？",
+        // 作成済みの配布物があるとき
+        title_prebuilt: "行政区画の白地図を追加しますか？",
+        description_prebuilt: "境界線と地名だけの白地図を、背景地図に追加します。準備している間も kazamap は使えます。",
         description: "地域のマスター（行政区画の一覧）と公開データの境界から、境界線と地名だけの白地図を作って背景地図に追加します。",
         // 良さ（セットアップでは主張する）
         benefits: [
@@ -155,14 +158,21 @@ const SETUP_JA_JP = {
         ],
         cost: "境界のデータ（約 {size}）をダウンロードしてタイルを作るので、広さにより数十分〜数時間掛かります。作っている間も kazamap は使えます。あとからシステム設定でも作れます。",
         cost_no_size: "境界のデータをダウンロードしてタイルを作るので、広さにより数十分〜数時間掛かります。作っている間も kazamap は使えます。あとからシステム設定でも作れます。",
+        // 作成済みの配布物がある背景地図ごとの選択
+        choices: {
+            prebuilt: "作成済みのものをダウンロード（約 {size}）",
+            build: "境界のデータから自分で作る",
+            none: "今は追加しない",
+        },
+        no_fetch_prebuilt: "公開データの自動取得を止めているので、ここでは準備できません。セットアップの後、システム設定から作成済みのファイルを取り込めます。",
         no_fetch: "公開データの自動取得を止めているので、ここでは作れません。セットアップの後、システム設定から境界のファイルを取り込んで作れます。",
         approx: "約 {size}",
         variants: "一緒に使えるようになる背景地図：{names}",
         // 適用の画面
-        progress_title: "白地図を作っています",
-        progress_note: "待たずに先へ進んでも、裏で作り続けます。ログインした後は、右上のジョブとシステム設定で進み具合を見られます。",
-        done: "作り終えました。背景地図の一覧に出ます",
-        failed: "作れませんでした：{message}（システム設定から作り直せます）",
+        progress_title: "白地図を準備しています",
+        progress_note: "待たずに先へ進んでも、裏で続けます。ログインした後は、右上のジョブとシステム設定で進み具合を見られます。",
+        done: "準備ができました。背景地図の一覧に出ます",
+        failed: "準備できませんでした：{message}（システム設定からやり直せます）",
     },
     // 検索ボックスの町字・番地（setup_wizard/geocode_places.tsx。白地図の囲みの下の小さな囲みと、適用の画面の進み具合）
     places: {
@@ -1385,10 +1395,15 @@ const SETUP_JA_JP = {
             title: "地域のマスターから作る白地図",
             description: "地域のマスター（低ズーム）と公開データの元の境界（高ズーム）から、背景地図の PMTiles を tile-server で作ります。作り終えると背景地図の一覧に出ます。",
             load_failed: "白地図の様子を読めませんでした：{message}",
-            not_built: "まだ作っていません",
+            not_built: "まだありません",
             variants: "一緒に使えるようになる背景地図：{names}",
             show_in_list: "背景地図の一覧に出す（保存で反映）：",
             built: "{date} に作成（{as_of} 版のマスター・{tiles} 枚・{size}）",
+            // ここで作ったものではないとき。date は取り込んだ日時・origin_date は作られた日
+            imported: {
+                prebuilt: "作成済みのものを {date} にダウンロード（{origin_date} に作成・{as_of} 版のマスター・{tiles} 枚・{size}）",
+                file: "ファイルから {date} に取り込み（{origin_date} に作成・{as_of} 版のマスター・{tiles} 枚・{size}）",
+            },
             stale: "古くなっています。（{reasons}）\n作り直すまでは今のものを配ります。",
             stale_building: "古くなっています。（{reasons}）\n作り直されるまでは更新前のものを配ります。",
             stale_reasons: {
@@ -1396,6 +1411,46 @@ const SETUP_JA_JP = {
                 master: "マスターが新しくなった",
                 detail: "元の境界のデータが新しくなった",
                 days: "廃置分合などで今日の区画が変わった",
+            },
+            way_ready_made: "作成済みのものを使う",
+            way_build: "この kazamap で作る",
+            download: "ダウンロード（約 {size}）",
+            download_off: "自動取得を止めています。別の端末でファイル（約 {size}）をダウンロードして、ここで取り込んでください。",
+            download_confirm: "作成済みの「{name}」（約 {size}）をダウンロードします。終わるまでは今の背景地図を使えます。",
+            download_ok: "ダウンロード",
+            // 2 つのファイル：説明（.json）と地図（.pmtiles）
+            import: "ファイルを取り込む",
+            import_title: "作成済みのファイルから「{name}」を取り込む",
+            import_description: "作成済みの白地図の 2 つのファイル（.json と .pmtiles）を選んでください。別の kazamap で書き出したものも使えます。ファイルが壊れていないかは調べますが、誰が作ったかは分からないので、信頼できる相手のものだけを使ってください。",
+            import_source: "ファイルの入手先（約 {size}）",
+            import_missing_json: ".json のファイルも選んでください。",
+            import_missing_pmtiles: ".pmtiles のファイルも選んでください。",
+            import_summary: "{date} に作成（{as_of} 版のマスター・{tiles} 枚・{size}）",
+            import_start: "取り込む",
+            import_failed: "取り込めませんでした：{message}",
+            importing: "取り込み中：{stage}",
+            export: "書き出す",
+            export_title: "「{name}」を書き出す",
+            export_description: "2 つのファイルを保存してください。別の kazamap では、システム設定の「ファイルを取り込む」で使えます。",
+            export_json: "説明（.json）",
+            export_pmtiles: "地図（.pmtiles）",
+            export_attribution: "ほかの人に渡すときは、出典も伝えてください：{attribution}",
+            export_failed: "書き出せませんでした：{message}",
+            export_close: "閉じる",
+            // 失敗の理由（ここに無いものはそのまま出す）
+            errors: {
+                invalid_package: "このファイルは使えません（{detail}）",
+                fetch_failed: "ダウンロードに失敗しました（{detail}）",
+                url_not_allowed: "この取得先からのダウンロードは許可されていません（{detail}）",
+                scenario_fetch_disabled: "自動取得を止めています",
+                no_prebuilt: "この白地図には作成済みのものがありません",
+                upload_not_found: "送ったファイルが見つかりません（時間が経ちすぎたか、すでに使われました）",
+                building: "すでに準備中です",
+                basemap_build_running: "tile-server が同じ白地図を作っています",
+                tile_server_unavailable: "tile-server につながりません",
+                queue_unavailable: "Redis が使えません",
+                not_built: "まだ作っていません",
+                basemap_changed: "たった今、新しいものに替わりました。画面を読み込み直してください",
             },
             estimate: "目安：元の境界の取り直し 約 {details}・タイル {tiles}（ダウンロードの時間は含みません）",
             estimate_tiles_unknown: "初回は広さにより数時間",
@@ -1409,8 +1464,10 @@ const SETUP_JA_JP = {
                 details_start: "元の境界の準備",
                 tiles: "タイルの作成（{done} / {total} 枚）",
                 tiles_start: "タイルの作成（範囲を数えています）",
-                queued: "順番待ち（白地図は 1 つずつ作ります）",
-                queued_after: "順番待ち（「{name}」を作り終えたら始めます）",
+                import_downloading: "作成済みのものをダウンロード中",
+                import_sending: "ファイルを検査して入れ替え中",
+                queued: "順番待ち（白地図は 1 つずつ準備します）",
+                queued_after: "順番待ち（「{name}」が終わったら始めます）",
             },
             // 元の境界の段（region_master_details.ts の stage）
             steps: { downloading: "ダウンロード中", reading: "読み込み中", writing: "書き込み中", merging: "形をまとめています", simplifying: "簡略化しています" },
@@ -1441,7 +1498,7 @@ const SETUP_JA_JP = {
             minutes: "{n} 分",
             hours: "{n} 時間",
             // 閉域網向けにファイルを渡して作る
-            upload: "ファイルを取り込んで作る",
+            upload: "元の境界のファイルから作る",
             upload_title: "元の境界のファイルを取り込んで「{name}」を作る",
             upload_description: "自動で取得できない環境（閉域網など）では、下のファイルを別の端末でダウンロードして、ここで取り込んでください。名前は取得元のままにしてください。取り込まなかったデータは自動で取ります。",
             upload_files_failed: "要るファイルの一覧を読めませんでした：{message}",
@@ -1514,10 +1571,10 @@ const SETUP_JA_JP = {
         // ヘッダのジョブの枠（views/main/system_jobs_tray.tsx。admin だけ）
         jobs: {
             open: "ジョブ",
-            kinds: { generated_basemap: "白地図の作成", geocode_places: "検索の町字・番地の作成" },
+            kinds: { generated_basemap: "白地図の準備", geocode_places: "検索の町字・番地の作成" },
             geocode_places_name: "検索ボックスの町字・番地",
             show_settings: "システム設定で見る",
-            done: "{time} に作り終えました",
+            done: "{time} に終わりました",
             error: "{time} に失敗しました：{message}",
             clear: "クリア",
             clear_all: "すべてクリア",
