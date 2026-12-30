@@ -48,7 +48,7 @@ curl -H "Authorization: Bearer <トークン>" https://map.example.jp/api/health
 
 ## 3. キューを見る・片付ける
 
-api のキューは 4 つです：`ingest`（取り込み）・`data_export`（データの書き出し）・`generated_basemap`（白地図の作成）・`geocode_places`（地図の検索の町名の作成）。
+api のキューは 4 つです：`ingest`（取り込み）・`data_export`（データの書き出し）・`generated_basemap`（白地図の作成・ダウンロード・取り込み）・`geocode_places`（地図の検索の町名の作成）。
 
 ```bash
 # 件数
