@@ -19,13 +19,13 @@ const SETTINGS_JA_JP = {
     },
     // 地図で地物をクリックしたときの当たり判定（manager/map_click.ts）
     map_click: {
-        label: "地物のクリックの当たり判定",
+        label: "地物をクリックできる範囲",
         point: "クリックした点だけ",
         around: "周囲も含める",
     },
     // 主の地域（地図の初めの表示の範囲。有効な地域が 2 つ以上のときだけ出す）
     region: {
-        label: "主の地域",
+        label: "メインの地域",
         default: "既定（管理者の設定。無ければ全世界）",
         global: "全世界",
     },

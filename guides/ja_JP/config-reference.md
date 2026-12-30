@@ -42,7 +42,7 @@ kazamap の設定は、設定のフォルダ（`CONFIG_DIR`）の YAML のファ
 
 | キー | 既定 | 中身 |
 |---|---|---|
-| `public_url` | 環境変数 `API_BASE_URL` | 画面の URL（`https://map.example.jp` のように origin だけ）。ログインの戻り先・メールのリンク・公開リンクの基点になります。詳しくは [画面の URL](public-url.md) |
+| `public_url` | 環境変数 `API_BASE_URL` | 画面の URL（`https://map.example.jp` のように origin だけ）。ログインのリダイレクト先・メールのリンク・公開リンクの基点になります。詳しくは [画面の URL](public-url.md) |
 | `cors` | 付けない | CORS のヘッダ。`true` ならどの origin にも許します。オブジェクトで書くと、[cors](https://github.com/expressjs/cors) パッケージのオプション（`origin`・`credentials` など）として渡します |
 | `tile_server_endpoint` | `/tiles` | 画面がタイルを取る URL。tile-server の `/tiles` を指します |
 | `cog_endpoint` | `/cogs` | 取り込んだ画像（COG）を取る URL。tile-server の `/cogs` を指します |
@@ -53,18 +53,18 @@ kazamap の設定は、設定のフォルダ（`CONFIG_DIR`）の YAML のファ
 
 | キー | 既定 | 中身 |
 |---|---|---|
-| `regions` | 環境変数 `KAZAMAP_DEFAULT_REGIONS` | 使う国・地域（地域のパックの id の並び。`[jp]` など）。外した地域の背景地図・書体は出ません |
-| `default_locale` | セットアップで選んだ国のおすすめ | 画面の初めの言語とメールの文面（`ja_JP`・`en_US` など）。本人が画面で選んだ言語が優先します |
+| `regions` | 環境変数 `KAZAMAP_DEFAULT_REGIONS` | 使う国・地域（地域のパックの id の並び。`[jp]` など）。外した地域の背景地図・フォントは出ません |
+| `default_locale` | セットアップで選んだ国のおすすめ | 画面の初めの言語とメールのメッセージ（`ja_JP`・`en_US` など）。本人が画面で選んだ言語が優先します |
 | `map.basemaps` | コアと有効な地域の組み込みをすべて | 使う背景地図。組み込みの id か、背景地図の定義を並べます。組み込みの id を持つオブジェクトは、組み込みの一部の項目への上書きになります。マスターから作った白地図は、ここに無くても後ろに追加されます。追加したくないときは `{ id: …, hidden: true }` と書きます |
 | `map.colors` | コアの既定 | 背景地図の区分（`light`・`dark`・`imagery`）ごとの強調の色。背景地図の定義で色を書かなかったときに使います |
 | `map.default_basemap` | `map.default_dark_basemap` と同じ | ライトテーマの既定の背景地図（id） |
 | `map.default_dark_basemap` | 区分が `dark` の先頭（無ければ一覧の先頭） | ダークテーマの既定の背景地図（id） |
 | `map.purpose_defaults` | 上の 2 つ | 使う場面（`view`：地図・`import`：取り込み・`edit`：形の編集）ごとの既定。`{ view: { light: …, dark: … } }` の形 |
-| `map.fonts` | 組み込みをすべて | ラベルの書体。組み込みの id か、書体の定義を並べます |
-| `map.default_font` | 画面の言語に合う最初の書体 | 既定の書体（id）。画面の言語に対応していない書体は、書いても使いません（その言語に合う最初の書体を使います） |
+| `map.fonts` | 組み込みをすべて | ラベルのフォント。組み込みの id か、フォントの定義を並べます |
+| `map.default_font` | 画面の言語に合う最初のフォント | 既定のフォント（id）。画面の言語に対応していないフォントは、書いても使いません（その言語に合う最初のフォントを使います） |
 | `map.glyphs` | `/fonts/{fontstack}/{range}.pbf` | 文字の形（グリフ）の URL |
 | `map.default_view` | 地域が 1 つならその範囲・複数なら全世界 | 地図の初めの表示。`{ center: [経度, 緯度], zoom: 5 }` か `{ bbox: [西, 南, 東, 北] }` |
-| `map.basemap_style_guest` | `true` | 白地図の style をログインしていない人にも配るか。`false` が効くのは厳格モードだけ |
+| `map.basemap_style_guest` | `true` | 白地図の style をログインしていない人にも配信するか。`false` が効くのは厳格モードだけ |
 | `map_raster_url` | `random` | 地図の画像タイルの URL の id。`random`（推測できない id）か `map_uid`（地図の uid）。詳しくは [システム設定](system-settings.md) §8.4 |
 
 ## 4. 権限と SQL
@@ -72,9 +72,9 @@ kazamap の設定は、設定のフォルダ（`CONFIG_DIR`）の YAML のファ
 | キー | 既定 | 中身 |
 |---|---|---|
 | `role_check_cache_sec` | `5` | ユーザのロールを読み直すまでの秒数。ユーザの管理で変えてから効くまで、最大この秒数かかります。`0` なら毎回読みます |
-| `sql_access` | `user` | クエリタブとクエリのレイヤを使える人（§1.2）。`none` ならクエリタブを隠します |
-| `sql_write_access` | `admin` | クエリタブで書き込みを流せる人（`none` か `admin`）。`admin` なら、管理者と、管理者がユーザの管理で書き込みを許したユーザです。簡易モードだけです（厳格モードではいつも読み取りだけ） |
-| `api_key.access` | `user` | API キーを使える人（§1.2。キーの持ち主のロールで見ます）。外れた人はキーを作れず、作ってあるキーも 403 になります（キーは残り、戻すとまた使えます）。`ai.mcp_oauth.access` とは別です |
+| `sql_access` | `user` | SQL タブとクエリのレイヤを使える人（§1.2）。`none` なら SQL タブを隠します |
+| `sql_write_access` | `admin` | SQL タブで書き込みを実行できる人（`none` か `admin`）。`admin` なら、管理者と、管理者がユーザの管理で書き込みを許したユーザです。簡易モードだけです（厳格モードではいつも読み取りだけ） |
+| `api_key.access` | `user` | API キーを使える人（§1.2。キーの所有者のロールで見ます）。外れた人はキーを作れず、作ってあるキーも 403 になります（キーは残り、戻すとまた使えます）。`ai.mcp_oauth.access` とは別です |
 | `query.max_result_bytes` | `33554432`（32 MB） | クエリの結果の大きさの上限（バイト）。超えた行は返さず、途中までの結果にします |
 
 ## 5. 取り込み
@@ -86,7 +86,7 @@ kazamap の設定は、設定のフォルダ（`CONFIG_DIR`）の YAML のファ
 | `import.upload.max_bytes` | 20 GB | 途中から再開できる送り方での、1 つのファイルの上限（バイト） |
 | `import.upload.ttl_hours` | `24` | 送りかけ・取り込まなかったファイルを残す時間（最後に書いてからの時間） |
 | `import.temp_ttl_hours` | `24` | 取り残された一時ファイルを消すまでの時間 |
-| `import.concurrency` | `1` | 同時に流す取り込みの数（api のプロセスごと）。再起動で効く |
+| `import.concurrency` | `1` | 同時に実行する取り込みの数（api のプロセスごと）。再起動で効く |
 | `import.memory_limit` | `2GB` | 取り込み 1 件の読み込みのメモリの上限（DuckDB の書き方）。超える分は一時ファイルに書きます |
 | `import.read_timeout_sec` | `3600` | 取り込み 1 件の読み込みの時間の上限（秒） |
 | `import.reference` | シナリオの既定の名前 | 住所の照合・団体コードの結合などに使う参照データのテーブル。`jp.municipality: { schema: public, table: jp_municipalities }` のように、種類ごとに書きます |
@@ -96,7 +96,7 @@ kazamap の設定は、設定のフォルダ（`CONFIG_DIR`）の YAML のファ
 | `import.url.access` | `user` | URL から取り込める人（§1.2） |
 | `import.url.allow_hosts` | 制限なし | 取りに行ってよいホスト。`example.jp`（そのホストだけ）・`*.example.jp`（下のホストと example.jp 自身） |
 | `import.url.deny_hosts` | なし | 取りに行かないホスト（`allow_hosts` より優先） |
-| `import.url.allow_private_cidrs` | なし | 取りに行ってよいプライベートのアドレス（`10.1.2.0/24` など）。構内のサーバから取るときだけ書きます。リンクローカル（`169.254.0.0/16` など）は書いても開きません。開いた範囲はどのポートにも届くので、要るホストだけを `/32` で書いてください。このアドレスにある背景地図のスタイルも読むようになり、その中身は公開リンクの `style.json` に入ります（[共有](sharing.md) §5.3） |
+| `import.url.allow_private_cidrs` | なし | 取りに行ってよいプライベートのアドレス（`10.1.2.0/24` など）。組織内のサーバから取るときだけ書きます。リンクローカル（`169.254.0.0/16` など）は書いても開きません。開いた範囲はどのポートにも届くので、要るホストだけを `/32` で書いてください。このアドレスにある背景地図のスタイルも読むようになり、その中身は公開リンクの `style.json` に入ります（[共有](sharing.md) §5.3） |
 | `import.url.allow_http` | `true` | 暗号化の無い `http://` を許すか |
 | `import.url.max_bytes` | `import.max_upload_bytes` | 1 件の取り込みで取る合計の上限（バイト） |
 | `import.url.timeout_sec` | `1800` | 1 件の取得の時間の上限（秒） |
@@ -121,10 +121,10 @@ kazamap の設定は、設定のフォルダ（`CONFIG_DIR`）の YAML のファ
 | `ai.draft.ttl_days` | `7` | AI が作った下書きを残す日数 |
 | `ai.draft.max_body_bytes` | 1 MB | 下書き 1 つの大きさの上限（バイト） |
 | `ai.mcp_oauth.access` | `user` | AI のクライアントから OAuth でつなげる人（§1.2）。`none` ならつなげません（API キーとは別に止められます） |
-| `ai.mcp_oauth.access_token_ttl_sec` | `3600` | アクセストークンの寿命（秒） |
-| `ai.mcp_oauth.refresh_token_ttl_days` | `30` | リフレッシュトークンの寿命（日）。使うたびに延びます |
-| `ai.mcp_oauth.redirect_uris` | Claude・ChatGPT・VS Code・Cursor の戻り先（下） | 厳格モードで許す戻り先（URL の完全一致）。簡易モードでは見ません（https と手元のアドレスなら許します） |
-| `ai.mcp_oauth.allow_loopback` | `true` | 厳格モードで、手元のアドレス（`localhost`・`127.0.0.1`・`[::1]`）への戻り先を許すか。Claude Code など手元のクライアントで使います |
+| `ai.mcp_oauth.access_token_ttl_sec` | `3600` | アクセストークンの有効期間（秒） |
+| `ai.mcp_oauth.refresh_token_ttl_days` | `30` | リフレッシュトークンの有効期間（日）。使うたびに延びます |
+| `ai.mcp_oauth.redirect_uris` | Claude・ChatGPT・VS Code・Cursor のリダイレクト先（下） | 厳格モードで許すリダイレクト先（URL の完全一致）。簡易モードでは見ません（https と手元のアドレスなら許します） |
+| `ai.mcp_oauth.allow_loopback` | `true` | 厳格モードで、手元のアドレス（`localhost`・`127.0.0.1`・`[::1]`）へのリダイレクト先を許すか。Claude Code など手元のクライアントで使います |
 
 `ai.mcp_oauth.redirect_uris` の既定：
 
@@ -149,12 +149,12 @@ kazamap の設定は、設定のフォルダ（`CONFIG_DIR`）の YAML のファ
 | `mail.user` | なし | SMTP のユーザ |
 | `mail.pass` | なし | SMTP のパスワード。`${KZ_ENV_SMTP_PASSWORD}` の形で書きます |
 | `mail.region` | AWS の標準の探し方 | `ses` のリージョン。資格情報は書かず、タスクロールなどに任せます |
-| `mail.default_locale` | `default_locale` | 本人の言語が分からないときの文面 |
+| `mail.default_locale` | `default_locale` | 本人の言語が分からないときのメッセージ |
 | `notify.email.to` | なし | 通知のメールをいつも送る宛先 |
 | `notify.email.notify_owner` | `true` | 定期実行を登録した人にも送るか |
 | `notify.webhooks` | なし | webhook の送り先の並び（下の 3 つの形） |
 | `notify.events` | すべて | 送るできごと。`import_schedule_failed`：失敗した・`import_schedule_disabled`：止めた・`import_schedule_recovered`：直った・`import_schedule_changed`：全体の定期実行で、新しいテーブルを作ったか、読み方が合わず取り込まなかったファイルがあった |
-| `notify.locale` | `default_locale` | 通知の文面の言語（`ja_JP`・`en_US` など。訳は言語パックのもの）。宛先は一人の人でなく共有の送り先なので、これで言語を決める。`default_locale` も無ければ英語 |
+| `notify.locale` | `default_locale` | 通知のメッセージの言語（`ja_JP`・`en_US` など。訳は言語パックのもの）。宛先は一人の人でなく共有の送り先なので、これで言語を決める。`default_locale` も無ければ英語 |
 
 `notify.webhooks` の形：
 
@@ -179,7 +179,7 @@ notify:
 | `export.access` | `admin` | タイルの事前生成（seed）と PMTiles の書き出しができる人（§1.2） |
 | `data_export.access` | `user` | データの書き出し（CSV・Excel・GeoJSON など）ができる人（§1.2） |
 | `data_export.ttl_hours` | `24` | 書き出したファイルを置いておく時間 |
-| `data_export.concurrency` | `1` | 同時に流す書き出しの数（api のプロセスごと）。再起動で効く |
+| `data_export.concurrency` | `1` | 同時に実行する書き出しの数（api のプロセスごと）。再起動で効く |
 | `public_link` | `true` | 公開リンク（ログインなしで開けるリンク）を許すか。`false` なら新しく作れず、作ったリンクも開けません |
 | `public_link_role` | なし | 厳格モードで、公開リンクに出すレイヤを決めるロール（`db.yaml` の roles の名前）。厳格モードでこれが無いと、公開リンクは作れず、作ったリンクも開けません |
 
@@ -194,7 +194,7 @@ notify:
 
 ## 10. トランザクション
 
-kazamap がデータベースに流す処理ごとの時間の上限です。暴走を止めるためのもので、権限の境界ではありません。
+kazamap がデータベースに実行する処理ごとの時間の上限です。暴走を止めるためのもので、権限の境界ではありません。
 
 各節には、次の 4 つを書けます。値は PostgreSQL の設定にそのまま渡します（`"120s"`・`"5min"` のような単位付きの文字列。数値ならミリ秒）。
 
@@ -216,11 +216,11 @@ transaction:
 | `transaction.meta` | 5s / 1s | テーブルの表示名などの変更 |
 | `transaction.rows` | 10s / 1s | リストの行の読み出し（100 行ずつ） |
 | `transaction.rows.count_statement_timeout` | `1s` | 行の数を数える上限。超えたら推定値にします |
-| `transaction.rows.sample_statement_timeout` | `3s` | データのセクションの見本のリストの上限 |
+| `transaction.rows.sample_statement_timeout` | `3s` | データのセクションのサンプルのリストの上限 |
 | `transaction.edit` | 10s / 1s | リストの直接の編集の保存 |
-| `transaction.query` | 30s / 1s | クエリタブの実行 |
+| `transaction.query` | 30s / 1s | SQL タブの実行 |
 | `transaction.refresh` | 30min / 5s | マテリアライズドビューの更新 |
-| `transaction.refresh.max_concurrent` | `2` | 同時に流せる更新の数（api のプロセスごと）。`0` なら流しません |
+| `transaction.refresh.max_concurrent` | `2` | 同時に実行できる更新の数（api のプロセスごと）。`0` なら実行しません |
 | `transaction.ingest` | 60min / 5s | 取り込みの書き込み |
 | `transaction.geometry` | 60min / 5s | 取り込んだテーブルに後から形の列を追加する |
 | `transaction.schedule_run` | 10s / 1s | 定期実行の 1 回を積む |

@@ -7,7 +7,7 @@ const TUTORIAL_JA_JP = {
     next: "次へ",
     back: "戻る",
     skip: "スキップ",
-    done: "おわる",
+    done: "終了",
     progress: "{n} / {total}",
     /** タブの名前（レールと同じ） */
     sections: { data: "データ", layers: "レイヤ", map: "地図", sql: "SQL" },
@@ -17,7 +17,7 @@ const TUTORIAL_JA_JP = {
         title: "{section}の画面",
         body: "いま開いている「{section}」の画面の説明を見ますか？",
         yes: "見る",
-        no: "飛ばす",
+        no: "スキップ",
     },
     /** 見直しのとき、全体の説明から今のタブの説明へ飛ぶボタン */
     this_screen: "{section}の説明へ",
@@ -25,7 +25,7 @@ const TUTORIAL_JA_JP = {
         title: "ほかの画面",
         body: "ほかの画面の説明も続けて見ますか？",
         yes: "見る",
-        no: "おわる",
+        no: "終了",
     },
     steps: {
         welcome: {
@@ -58,7 +58,7 @@ const TUTORIAL_JA_JP = {
         },
         preview: {
             title: "地図で見る",
-            body: "行にマウスを乗せると、その形がここに出ます。ヘッダの「地図を隠す」でリストを広く使えます。",
+            body: "行にマウスを乗せると、その図形がここに出ます。ヘッダの「地図を隠す」でリストを広く使えます。",
         },
         layers: {
             title: "レイヤ",

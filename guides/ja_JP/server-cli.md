@@ -3,22 +3,22 @@
 > 対象：kazamap のサーバを動かす人（docker compose・ECS でコマンドを打てる人）。
 > 英語版はコアの [`docs/guide/server-cli.md`](../../../../../docs/guide/server-cli.md)。**見出しの番号は英語版と揃えること**。
 > 出典：`api/src/cli.ts`。コマンドは同梱の構成（`stack/`）の形。
-> 未確認：コマンドは api の golden で確認しているが、動いているサーバで流したのは `status`・`queue list`・`redis info` だけ（消すコマンド・`balus`・本物の API キーで api を通す流し方は流していない）。
+> 未確認：コマンドは api の golden で確認しているが、動いているサーバで実行したのは `status`・`queue list`・`redis info` だけ（消すコマンド・`balus`・本物の API キーで api を通す方法は実行していない）。
 
 ---
 
 ## 1. コマンドの打ち方
 
-kazamap の api のコンテナには、サーバを管理する `kazamap` コマンドが入っています。動いている api のコンテナの中で流します。
+kazamap の api のコンテナには、サーバを管理する `kazamap` コマンドが入っています。動いている api のコンテナの中で実行します。
 
 ```bash
 docker compose exec api kazamap status
 ```
 
-- api が止まっているときは `docker compose run --rm api kazamap …` で流します
+- api が止まっているときは `docker compose run --rm api kazamap …` で実行します
 - 表示は英語です
-- 書き換える・消すコマンドは、何をするかを出してから `yes` を打つまで待ちます。`--yes` を付けると聞かずに流します（スクリプトから流すときは `--yes` が要ります）
-- 流した操作は `[CLI_AUDIT]` の 1 行で出力に残ります（パスワード・キーは出しません）
+- 書き換える・消すコマンドは、何をするかを出してから `yes` を打つまで待ちます。`--yes` を付けると聞かずに実行します（スクリプトから実行するときは `--yes` が要ります）
+- 実行した操作は `[CLI_AUDIT]` の 1 行で出力に残ります（パスワード・キーは出しません）
 - `kazamap --help` でコマンドの一覧が出ます
 
 tile-server の側（タイルの作り直し・先読み・seed のキュー、再起動）は、tile-server のコンテナの `kazamap-tile` を使います（[tile-server で複数の DB を受け持つ](tile-server-multi-db.md) §7）。
@@ -48,7 +48,7 @@ curl -H "Authorization: Bearer <トークン>" https://map.example.jp/api/health
 
 ## 3. キューを見る・片付ける
 
-api のキューは 4 つです：`ingest`（取り込み）・`data_export`（データの書き出し）・`generated_basemap`（白地図の作成）・`geocode_places`（地図の検索の町名・番地の作成）。
+api のキューは 4 つです：`ingest`（取り込み）・`data_export`（データの書き出し）・`generated_basemap`（白地図の作成）・`geocode_places`（地図の検索の町名の作成）。
 
 ```bash
 # 件数
@@ -80,9 +80,9 @@ docker compose exec api kazamap redis flush --sessions
 
 ログインのセッションを全部消します。全員がログアウトします（あなたも）。ほかのキーには触りません。
 
-## 5. api のコンテナの外から流す
+## 5. api のコンテナの外から実行する
 
-ECS の踏み台など、Redis に直接届かない場所から `status`・`queue`・`redis` を流すときは、api を通します。管理者の API キーを用意して（[マイページ](personal-settings.md) §6。サーバ管理用アカウントは API キーを持てないので、管理者のユーザで作ります）、環境変数で渡します。
+ECS の踏み台など、Redis に直接届かない場所から `status`・`queue`・`redis` を実行するときは、api を通します。管理者の API キーを用意して（[マイページ](personal-settings.md) §6。サーバ管理用アカウントは API キーを持てないので、管理者のユーザで作ります）、環境変数で渡します。
 
 ```bash
 export KAZAMAP_API_URL=https://map.example.jp/api
@@ -90,7 +90,7 @@ export KAZAMAP_API_KEY=kz_...
 kazamap queue list
 ```
 
-- まず Redis に直接つなぎにいき、届かなければ api を通します。どちらで流したかを 1 行出します。Redis を待つ秒数は `KAZAMAP_REDIS_PROBE_SEC`（既定 3 秒）
+- まず Redis に直接つなぎにいき、届かなければ api を通します。どちらで実行したかを 1 行出します。Redis を待つ秒数は `KAZAMAP_REDIS_PROBE_SEC`（既定 3 秒）
 - `--api-url`・`--api-key` でも渡せますが、キーがシェルの履歴に残ります
 - URL は https にしてください（http だとキーが平文で流れます）
 - このキーでキューを消す・全員をログアウトさせることができます。終わったら失効してください
@@ -109,7 +109,7 @@ kazamap queue list
 docker compose exec api kazamap migrate --su-user <管理ユーザ>
 ```
 
-`node migrate.js` と同じものです。管理ユーザと普段のユーザを分けた構成で使います（[既存の PostgreSQL に kazamap を入れる](existing-db.md) §5.1）。
+`node migrate.js` と同じものです。DB 管理ユーザとアプリ用ユーザを分けた構成で使います（[既存の PostgreSQL に kazamap を入れる](existing-db.md) §5.1）。
 
 ## 8. kazamap を消す（同梱の構成だけ）
 
@@ -119,13 +119,13 @@ docker compose exec api kazamap migrate --su-user <管理ユーザ>
 
 消すのは 2 段です。
 
-1. api のコンテナの中で `kazamap balus` を流します
+1. api のコンテナの中で `kazamap balus` を実行します
 
    ```bash
    docker compose exec api kazamap balus
    ```
 
-   消すもの（kazamap のスキーマごとのテーブルの数・Redis・設定のファイル・2 段目で消えるボリューム・残る出力先）を出してから、kazamap のシステムスキーマの名前を打つよう聞きます。名前を打つと、api のキューを止め、kazamap のスキーマ（api・タイル・タイルのキャッシュ）・Redis・api の設定を消します。スクリプトから流すときは `--confirm <システムスキーマの名前>` を付けます
+   消すもの（kazamap のスキーマごとのテーブルの数・Redis・設定のファイル・2 段目で消えるボリューム・残る出力先）を出してから、kazamap のシステムスキーマの名前を打つよう聞きます。名前を打つと、api のキューを止め、kazamap のスキーマ（api・タイル・タイルのキャッシュ）・Redis・api の設定を消します。スクリプトから実行するときは `--confirm <システムスキーマの名前>` を付けます
 
 2. ホストで、ボリュームごと止めます
 
@@ -135,7 +135,7 @@ docker compose exec api kazamap migrate --su-user <管理ユーザ>
 
    取り込んだデータ（同梱のデータベースのボリューム）・ラスタ・tile-server の設定も、ここで消えます
 
-- 1 段目だけで起こし直すと初回セットアップに戻りますが、データベースのロール・ほかのスキーマのデータ・tile-server の設定・ボリュームは残ります。まっさらにするなら 2 段目まで流してください。1 段目だけで起こし直すときは、セットアップで同梱のデータベースの管理ユーザのパスワードに、最初のセットアップで控えたもの（[最初のセットアップ](first-setup.md) §5.1）を入れてください（初期の値のままではつながりません）
+- 1 段目だけで起こし直すと初回セットアップに戻りますが、データベースのロール・ほかのスキーマのデータ・tile-server の設定・ボリュームは残ります。まっさらにするなら 2 段目まで実行してください。1 段目だけで起こし直すときは、セットアップで同梱のデータベースの DB 管理ユーザのパスワードに、最初のセットアップで控えたもの（[最初のセットアップ](first-setup.md) §5.1）を入れてください（初期の値のままではつながりません）
 - kazamap のテーブルの上に自分で作ったビューなどがあれば、一緒に消えます
 - 外の出力先（S3・ディレクトリ）に出したタイル・PMTiles は消しません。要らなければ出力先の側で消してください
 - データベースの接続ユーザが superuser でない構成では、`--su-user <管理ユーザ>` を付けます（パスワードはバージョンアップと同じく、その場で聞きます）
