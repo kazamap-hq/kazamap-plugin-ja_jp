@@ -33,7 +33,7 @@ kazamap は**あなたの DB に間借りする**アプリです。次の 4 つ�
 
 - `kazamap_a1b2c3` の 6 桁は、セットアップ画面が自動で決める（ほかの kazamap と重ならないように）
 - tile-server のスキーマは既定で `kazamap_tile`（固定の名前）。同じデータベースに 2 つ目の kazamap を入れると、tile-server のスキーマは共有になる（§6）
-- 地図のキャッシュの表は専用のスキーマ `kazamap_tile_cache`（tile-server のスキーマ＋`_cache`）に置く。セットアップと版上げが作る
+- 地図のキャッシュの表は専用のスキーマ `kazamap_tile_cache`（tile-server のスキーマ＋`_cache`）に置く。セットアップとバージョンアップが作る
 
 ---
 
@@ -51,7 +51,7 @@ kazamap は**あなたの DB に間借りする**アプリです。次の 4 つ�
 セットアップの**後に**：
 
 - [ ] 画面の完了画面に出る自動で作った値（パスワードなど）を控える。**閉じると二度と見られない**
-- [ ] kazamap の版を上げたら、管理者が管理ユーザで api と tile-server の版を上げる（§5.1。起動時には上がらない）
+- [ ] kazamap のバージョンを上げたら、管理者が管理ユーザで api と tile-server のバージョンを上げる（§5.1。起動時には上がらない）
 
 やってはいけないこと：
 
@@ -88,7 +88,7 @@ CREATE EXTENSION IF NOT EXISTS postgis;
 CREATE ROLE kazamap_setup LOGIN CREATEROLE PASSWORD 'ここに長いパスワード';
 GRANT CREATE ON DATABASE gis TO kazamap_setup;
 
--- セットアップが終わったらログインできなくしておく（版を上げるときにまた使うので、消さずに眠らせる。§5.1）
+-- セットアップが終わったらログインできなくしておく（バージョンを上げるときにまた使うので、消さずに眠らせる。§5.1）
 -- ALTER ROLE kazamap_setup NOLOGIN;
 -- 使うときは ALTER ROLE kazamap_setup LOGIN;
 ```
@@ -267,9 +267,9 @@ SELECT nspname FROM pg_namespace
 
 ## 5. 入れた後
 
-### 5.1 版を上げる
+### 5.1 バージョンを上げる
 
-管理ユーザと普段のユーザを分けた構成では、kazamap の新しいイメージにしても**起動時に版を上げない**（普段のユーザで上げると、新しく作るテーブルの持ち主がばらけるため）。版が古いあいだ、画面は「データベースの版が古い」と出し、上げるコマンドを案内する。**管理者が管理ユーザで、api と tile-server を 1 回ずつ上げる**。
+管理ユーザと普段のユーザを分けた構成では、kazamap の新しいイメージにしても**起動時にバージョンを上げない**（普段のユーザで上げると、新しく作るテーブルの持ち主がばらけるため）。バージョンが古いあいだ、画面は「データベースのバージョンが古い」と出し、上げるコマンドを案内する。**管理者が管理ユーザで、api と tile-server を 1 回ずつ上げる**。
 
 1. 管理ユーザがログインできるようにする（パターン B で眠らせていたら。§3.1）
 
@@ -285,10 +285,10 @@ SELECT nspname FROM pg_namespace
    ```
 
    - パスワードは、何も渡さなければ**その場で聞かれる**（打った字は出ない）。これが一番安全
-   - 出力の**最初の数行**（`checking migrate...`・「起動時の migrate は流しません」・`版：DB … ／ migrate/ …（outdated）`）は、コンテナの起動時の確認なので気にしなくてよい。その後に版上げの出力が続く
-   - 最後に `[Migrate] 版：0.0.5 → 0.0.9（ok）` のように出れば上がっている。api・tile-server は**再起動しなくてよい**（10〜20 秒ほどで版が合ったことに気づき、画面の 503 が消えて、裏の仕事（予約の取り込み・レイヤの非同期のビルドなど）も始まる）
-   - もう上がっていれば `適用するマイグレーションはありません` と出るだけ（何度流してもよい）
-   - 同じデータベースの tile-server を共有している（§6）なら、tile の版上げは**どれか 1 つの kazamap で 1 回**でよい
+   - 出力の**最初の数行**（`checking migrate...`・起動時には migrate を流さないという案内・データベースとイメージのバージョンの行）は、コンテナの起動時の確認なので気にしなくてよい。その後にバージョンアップの出力が続く
+   - 最後に `[Migrate] version: 0.0.5 → 0.0.9 (ok)` のように出れば上がっている。api・tile-server は**再起動しなくてよい**（10〜20 秒ほどでバージョンが合ったことに気づき、画面の 503 が消えて、裏の仕事（予約の取り込み・レイヤの非同期のビルドなど）も始まる）
+   - もう上がっていれば `[Migrate] No migrations to apply` と出るだけ（何度流してもよい）
+   - 同じデータベースの tile-server を共有している（§6）なら、tile のバージョンアップは**どれか 1 つの kazamap で 1 回**でよい
 
 3. 管理ユーザをまた眠らせる（パターン B）
 
@@ -313,19 +313,19 @@ chmod 600 ~/.pgpass-kazamap
 docker compose run --rm -v ~/.pgpass-kazamap:/root/.pgpass:ro api node migrate.js --su-user kazamap_setup
 ```
 
-**版上げで止まったとき**（`[Migrate] 失敗` の行に下のコードが出る。migrate はロールバック済みなので、直してから流し直してよい）：
+**バージョンアップで止まったとき**（`[Migrate]` のエラーの行に下のコードが出る。migrate はロールバック済みなので、直してから流し直してよい）：
 
 | コード | 原因 | 直し方 |
 |---|---|---|
 | `SU_PASSWORD_NOT_FOUND` | パスワードを渡しておらず、端末でもない | `docker compose run` に `-T` を付けていないか。`.pgpass` を使う |
 | `connect_failed` | パスワード違い・管理ユーザがログインできない（NOLOGIN のまま）・`.pgpass` の行がホスト・ポートと合っていない | 手順 1・`.pgpass` を確認する |
 | `SU_USER_IS_APP_USER` | `--su-user` に普段のユーザを渡した | 管理ユーザを渡す |
-| `db_owner_role_cannot_set` | 管理ユーザが持ち主のロールに `SET ROLE` できない（セットアップと別のユーザで上げようとした） | マスターユーザで `GRANT kazamap_a1b2c3 TO kazamap_setup WITH SET TRUE;`（PostgreSQL 15 以前は `WITH SET TRUE` を付けない）。GRANT するのは版を上げる管理ユーザにだけ（ほかの人・普段のユーザ以外のロールには渡さない。§2）。kazamap は自分では GRANT しない |
+| `db_owner_role_cannot_set` | 管理ユーザが持ち主のロールに `SET ROLE` できない（セットアップと別のユーザで上げようとした） | マスターユーザで `GRANT kazamap_a1b2c3 TO kazamap_setup WITH SET TRUE;`（PostgreSQL 15 以前は `WITH SET TRUE` を付けない）。GRANT するのはバージョンを上げる管理ユーザにだけ（ほかの人・普段のユーザ以外のロールには渡さない。§2）。kazamap は自分では GRANT しない |
 | `db_schema_owner_mismatch` | kazamap のスキーマの持ち主が `db.yaml` の `system_role` でない | スキーマの持ち主を手で変えていないか（§2 の「やってはいけないこと」） |
 | `db_version_too_new` | イメージの方が DB より古い（イメージを戻した） | 新しいイメージで流す |
 | `statement timeout` | データが大きく、時間切れになった | `db.yaml` の `statement_timeout_sec` を一時的に延ばして流し直す |
 
-- 拡張（PostGIS）は、無ければ追加するだけで、**版は上げない**（PostGIS の更新は DBA の判断で。RDS ではエンジンの版と組で上げる）
+- 拡張（PostGIS）は、無ければ追加するだけで、**バージョンは上げない**（PostGIS の更新は DBA の判断で。RDS ではエンジンのバージョンと組で上げる）
 - 同梱の DB や、管理ユーザと普段のユーザを分けていない構成は、今までどおり起動時に自動で上がる。何もしなくてよい
 
 ### 5.2 そのほか
@@ -346,7 +346,7 @@ DROP ROLE kazamap_a1b2c3_tile;          -- 同上
 
 > `DROP OWNED BY kazamap_app` は、**kazamap_app が持ち主のもの（取り込んだテーブルなど）も消す**。データを残したいなら先に `REASSIGN OWNED BY kazamap_app TO <残す先>` する。
 
-### 5.3 前の版で kazamap を public に入れていたとき
+### 5.3 前のバージョンで kazamap を public に入れていたとき
 
 kazamap のスキーマ（`system_schema`）に `public` は使えなくなった（2026-10。public はほかのユーザが関数を置けることがあり、kazamap の SQL の関数がすり替えられるため）。セットアップでは断るが、前に `public` で入れた構成は動いたまま残る。次の手順で別のスキーマへ移す（移すコマンドは無い）。テーブル名の接頭辞（`system_prefix`。public のときは既定で `kazamap_`）はそのままにする。
 
@@ -411,7 +411,7 @@ COMMIT;
 ## 6. 同じデータベースに kazamap を 2 つ入れるとき
 
 - api のスキーマ・持ち主のロールは別々になる（6 桁が違う）
-- tile-server のスキーマ `kazamap_tile` は**共有**になる（2 つ目は前からの持ち主のロールを使い回し、自分の普段のユーザをそのメンバにする）。版を揃えること
+- tile-server のスキーマ `kazamap_tile` は**共有**になる（2 つ目は前からの持ち主のロールを使い回し、自分の普段のユーザをそのメンバにする）。バージョンを揃えること
 - 共有したくなければ、stack ごとに `TILE_SERVER_SYSTEM_SCHEMA` を変える
 - ロールはクラスタ（RDS のインスタンス）全体で共有。**別のデータベースでも同じロール名を指定すると持ち主を共有する**ので、`system_role` を手で書くときは重ねない
 
@@ -425,9 +425,9 @@ COMMIT;
 | `DB_USER_CANNOT_CREATE` | 普段のユーザが無く、管理ユーザに `CREATEROLE` が無いので作れない | §3.2 で先に作る（か、`CREATEROLE` のある管理ユーザにする。§3.1） |
 | `TILE_SERVER_DB_USER_MISSING` | タイルサーバを別の DB にして、そこに普段のユーザが無い（タイルサーバはユーザを作らない） | その DB で §3.2 のとおり先に作る |
 | `DB_SU_CONNECT_ERROR` | 管理ユーザのパスワード違い・セキュリティグループ | 接続文字列・ネットワークを確認する |
-| `db_system_schema_public` | スキーマを `public` にした | `public` 以外にする（既定のままでよい）。前の版で public に入れたものは §5.3 |
+| `db_system_schema_public` | スキーマを `public` にした | `public` 以外にする（既定のままでよい）。前のバージョンで public に入れたものは §5.3 |
 | `db_system_schema_reserved` | スキーマを `$user`・`pg_` で始まる名前・`information_schema` にした | 別の名前にする（search_path で特別に扱われる。既定のままでよい） |
-| `db_owner_role_needs_separate_user` | 管理ユーザと普段のユーザを分けていないのに `system_role` を書いた | `system_role` を空にする（分けないときは持ち主のロールを使わない。分けないで持ち主のロールの形にすると版を上げる手段が無くなる） |
+| `db_owner_role_needs_separate_user` | 管理ユーザと普段のユーザを分けていないのに `system_role` を書いた | `system_role` を空にする（分けないときは持ち主のロールを使わない。分けないで持ち主のロールの形にするとバージョンを上げる手段が無くなる） |
 | `db_owner_role_not_allowed` | `system_role` に、ログインできる・特別な権限がある・ほかのロールのメンバ・kazamap のスキーマの外に持ち物や権限（ほかの表の持ち主・GRANT されたもの）があるロールを指定した | `system_role` を空にする（新しく作られる） |
 | `db_schema_owner_mismatch` | 選んだスキーマが前からあり、持ち主が違う | 別のスキーマ名にするか、`system_role` をそのスキーマの持ち主にする |
 | `db_owner_role_error` | 管理ユーザに `CREATEROLE`・データベースの `CREATE` が無い／PostGIS が入っておらず入れる権限も無い | §3.1 の表を確認する |

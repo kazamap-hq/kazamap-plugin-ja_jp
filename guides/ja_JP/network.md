@@ -146,7 +146,7 @@ S3 の資格情報は、AWS の標準の探し方（タスクロールなど）�
 ## 5. つながないもの
 
 - **テレメトリ・アクセス解析**：ありません
-- **版の更新の確認**：ありません。新しい版は [GitHub Releases](https://github.com/kazamap-hq/kazamap/releases) で確認してください
+- **バージョンの更新の確認**：ありません。新しいバージョンは [GitHub Releases](https://github.com/kazamap-hq/kazamap/releases) で確認してください
 - **住所の検索**：検索ボックスは kazamap とデータベースの中で引きます。住所を外へ送りません
 - **画面の書体・部品**：kazamap のイメージに入っています。CDN から読みません
 - **DuckDB の拡張**：イメージに入っています。実行中に取りに行きません

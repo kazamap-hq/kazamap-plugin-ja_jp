@@ -64,7 +64,7 @@ gzip -t "$B"/data/*.gz "$B"/keys/*.gz && ls -lh "$B"/*
 
 - **`keys/` は `data/` と別の場所に移してください。** 一緒に置くと、バックアップを手に入れた人が秘密を読めます
 - どちらも別のマシンにコピーしてください。同じディスクに置いたバックアップは、ディスクが壊れると一緒になくなります
-- `version.txt` は、バックアップを取ったときの kazamap の版です。復元には同じ版を使います（§3）
+- `version.txt` は、バックアップを取ったときの kazamap のバージョンです。復元には同じバージョンを使います（§3）
 - `--log-driver none` は、バックアップの中身がコンテナのログにも書かれるのを防ぎます。付けないと、一時的に何倍ものディスクを使います
 - 必要になる前に、一度復元を試してください（§3.1）
 
@@ -72,7 +72,7 @@ gzip -t "$B"/data/*.gz "$B"/keys/*.gz && ls -lh "$B"/*
 
 **今のボリュームの中身は置き換わります。** 今のデータも使うかもしれないときは、先にバックアップしてください（§2）。
 
-1. バックアップと同じ版の kazamap を用意し（`version.txt` のコミットを `git checkout`）、`.env` と `docker-compose.override.yml` を `stack/` に戻す
+1. バックアップと同じバージョンの kazamap を用意し（`version.txt` のコミットを `git checkout`）、`.env` と `docker-compose.override.yml` を `stack/` に戻す
 2. コンテナとボリュームを、起動せずに作る
 
    ```bash
@@ -104,7 +104,7 @@ gzip -t "$B"/data/*.gz "$B"/keys/*.gz && ls -lh "$B"/*
 
 ログインは、バックアップを取ったときのアカウントとパスワードで行います。地図とテーブルを開いて、データがあることを確認してください。
 
-新しい版に移るときは、先に元の版で復元し、そのあと版を上げます（[サーバ管理のコマンド](server-cli.md) §7）。
+新しいバージョンに移るときは、先に元のバージョンで復元し、そのあとバージョンを上げます（[サーバ管理のコマンド](server-cli.md) §7）。
 
 ### 3.1 動いている kazamap の横で復元を試す
 
@@ -129,7 +129,7 @@ createdb -h <host> -U <admin user> <database>
 pg_restore -h <host> -U <admin user> -d <database> --exit-on-error kazamap.dump
 ```
 
-`pg_dump` は同梱のデータベースにも使えます。kazamap を止める必要はありません。PostgreSQL の版を変えて移すときはこちらを使います。`db_store` のファイルは、同じメジャーバージョンでしか使えません。同梱のデータベースから自分のデータベースに移すときは、[データベースや Redis を別のサーバに移す](moving.md) §2 の手順で行います。
+`pg_dump` は同梱のデータベースにも使えます。kazamap を止める必要はありません。PostgreSQL のバージョンを変えて移すときはこちらを使います。`db_store` のファイルは、同じメジャーバージョンでしか使えません。同梱のデータベースから自分のデータベースに移すときは、[データベースや Redis を別のサーバに移す](moving.md) §2 の手順で行います。
 
 ```bash
 docker compose exec -T db pg_dump -U kazamap -Fc kazamap > kazamap.dump

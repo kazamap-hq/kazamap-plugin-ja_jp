@@ -72,7 +72,7 @@ docker compose exec api kazamap queue clean ingest --failed
 docker compose exec api kazamap redis info
 ```
 
-届くか・版・使っている量・キーの数（キーの頭ごと）を出します。値は読みません。
+届くか・バージョン・使っている量・キーの数（キーの頭ごと）を出します。値は読みません。
 
 ```bash
 docker compose exec api kazamap redis flush --sessions
@@ -103,7 +103,7 @@ kazamap queue list
 | パスワードのログインの人に再設定のリンクを出す | `kazamap user reset-password <メールアドレス>` | [ログインできなくなったとき](auth-recovery.md) §4 |
 | 最初の管理者の登録のリンクを出し直す | `kazamap first-admin reissue` | [最初のセットアップ](first-setup.md) §6.2 |
 
-## 7. 版を上げる
+## 7. バージョンを上げる
 
 ```bash
 docker compose exec api kazamap migrate --su-user <管理ユーザ>
@@ -138,4 +138,4 @@ docker compose exec api kazamap migrate --su-user <管理ユーザ>
 - 1 段目だけで起こし直すと初回セットアップに戻りますが、データベースのロール・ほかのスキーマのデータ・tile-server の設定・ボリュームは残ります。まっさらにするなら 2 段目まで流してください。1 段目だけで起こし直すときは、セットアップで同梱のデータベースの管理ユーザのパスワードに、最初のセットアップで控えたもの（[最初のセットアップ](first-setup.md) §5.1）を入れてください（初期の値のままではつながりません）
 - kazamap のテーブルの上に自分で作ったビューなどがあれば、一緒に消えます
 - 外の出力先（S3・ディレクトリ）に出したタイル・PMTiles は消しません。要らなければ出力先の側で消してください
-- データベースの接続ユーザが superuser でない構成では、`--su-user <管理ユーザ>` を付けます（パスワードは版上げと同じく、その場で聞きます）
+- データベースの接続ユーザが superuser でない構成では、`--su-user <管理ユーザ>` を付けます（パスワードはバージョンアップと同じく、その場で聞きます）
