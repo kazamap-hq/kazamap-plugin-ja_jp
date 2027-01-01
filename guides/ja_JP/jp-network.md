@@ -22,9 +22,10 @@
 | e-Stat | `www.e-stat.go.jp` |
 | 気象庁 | `www.data.jma.go.jp` |
 | 日本郵便（郵便番号） | `www.post.japanpost.jp` |
+| 作成済みの白地図（[kazamap-basemaps](https://github.com/kazamap-hq/kazamap-basemaps) のリリース） | `github.com`・`release-assets.githubusercontent.com`・`objects.githubusercontent.com` |
 
 取得は `import.scenario_fetch: false` で止まる（本体の手引き §3.1）。
 
 ## 3. 閉域網
 
-インターネットにつながらない網（自治体の LGWAN など）では、本体の手引きの §6 に従う。公開データはファイルを渡して取り込み、地図の検索の町字もファイルから作る（[日本の場所を探す](jp-search.md) §4）。
+インターネットにつながらない網（自治体の LGWAN など）では、本体の手引きの §6 に従う。公開データはファイルを渡して取り込み、白地図は作成済みの 2 つのファイルを取り込み、地図の検索の町字もファイルから作る（[日本の場所を探す](jp-search.md) §4）。
