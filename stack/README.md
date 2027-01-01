@@ -10,10 +10,12 @@ DB / Redis / 認証などの接続情報は env では渡さない。起動後�
 ウィザード完了時に api が tile-server の `POST /setup` も呼ぶので、tile-server 側の初期化も同時に終わる。
 
 ```bash
-cp .env.example .env   # TILE_SERVER_API_KEY を設定する（それ以外は任意）
 docker compose up --build
 # → http://localhost:8080 を開いてウィザードを完了する
 ```
+
+`.env` は無くても動く。ポートなどを変えるときは、`.env.example` を `.env` にコピーして書き換える。
+api と tile-server の間のキー（`TILE_SERVER_API_KEY`）は、最初の起動のときにボリューム `tile_api_key` に作る。`.env` に値があれば、いつもそちらを使う。
 
 入口（ビルドまでの手順）は [`installation/README.md`](../installation/README.md)。ポート・BYO・render の有無・詳細設定を選んで `.env` と `docker-compose.override.yml` を作るなら、構成の組み立てページ [`installation/customize/quick-compose.html`](../../../../installation/customize/quick-compose.html)（HP の `/start/compose/` も同じ）。
 
@@ -135,7 +137,7 @@ tile-server だけは `DATABASE_URL` を env で渡すと、起動時に db.yaml
 | webui（標準） | http://localhost:8080 | nginx。`/api/`・`/tiles/` をプロキシ |
 | webui（開発） | http://localhost:5174 | vite dev サーバ（HMR） |
 | api | http://localhost:3000 | |
-| tile-server | http://localhost:3030 | 管理系は `TILE_SERVER_API_KEY` の Bearer 認証 |
+| tile-server | http://localhost:3030 | 管理系は `TILE_SERVER_API_KEY` の Bearer 認証。空なら自動で作ったキーを使う（`docker compose exec tile cat /var/lib/kazamap-tile-api-key/api.key`） |
 | db（内蔵 PostGIS） | localhost:5433 | `BUILTIN_DB_PORT` で変更可。既定はホストの 127.0.0.1 だけ（`BUILTIN_DB_BIND_ADDRESS`） |
 | redis-app | 開発のみ localhost:6380 | api 用（イメージは Valkey） |
 | redis-tile | 開発のみ localhost:6381 | tile-server 専用（イメージは Valkey） |
@@ -167,7 +169,7 @@ tile-server は独立した compose を持つ。kazamap スタックなしで単
 
 ```bash
 cd ../tile-server
-cp .env.example .env   # DATABASE_URL / TILE_SERVER_API_KEY を設定
+cp .env.example .env   # DATABASE_URL を設定
 docker compose up --build
 ```
 
